@@ -1,10 +1,17 @@
 # Evidências v0.2.0-alpha
+15/12/2026: ZIP enviado na main (commit f5d75cc), 15968 bytes. O hash Git do arquivo local coincide com o blob remoto: 245e457f7e24a140cf2738a5431aaa50a609ab6b.
+SHA256: 23380473cf21b3ca42d17c7af33ac6f149926bc0c0c255e70b5c870345c8ce85.
+
 | Item | Estado |
 |---|---|
-| Repositório e configuração inicial | Confirmados |
-| Camada Android e política de origem | Implementadas, compilação pendente |
+| Repositório e configuração | Confirmados |
+| Integridade ZIP e arquivos obrigatórios | Aprovados (unzip -t e listagem) |
+| Sintaxe core.js e app.js | Aprovada (Node 22) |
+| Refrigeração inicial, desligamento no alvo, atraso compressor | Aprovados em simulação |
+| Falha sensor, aquecimento, monitoramento, comando offline | Aprovados em simulação |
 | Testes JUnit de origem local | Implementados, execução pendente |
 | Android Lint e assembleDebug | Pendente no Codemagic |
 | Instalação, WebView, temas, rotação e arquivos | Pendente em aparelho físico |
 | BLE, Brewfather, Room e quiosque | Fora desta versão |
-Não considerar a versão aprovada até a execução da pipeline e validação em aparelho físico.
+
+Sete cenários do núcleo JS foram executados localmente sem falhas; script de regressão incluído na pipeline. O ZIP permanece intacto. Os testes não certificam o hardware. A WebView antiga pode não suportar todos os recursos HTML (por exemplo dialog); validar no celular. Exportação CSV e importação JSON ainda não foram adaptadas à camada Android. Sem APK compilado, não há aprovação de release.

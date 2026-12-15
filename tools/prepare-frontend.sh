@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Aceita código-fonte versionado ou o ZIP aprovado, sem depender de hospedagem.
+# Preserva exatamente os assets aprovados; o checksum vincula a build ao ZIP validado.
 if [[ ! -f frontend/index.html ]]; then
-  test -f TermoIO_frontend_v0.1.0.zip || { echo "Importe o frontend aprovado antes do build."; exit 1; }
+  ZIP=TermoIO_frontend_v0.1.0.zip
+  test -f "$ZIP"
+  printf '%s  %s\n' '23380473cf21b3ca42d17c7af33ac6f149926bc0c0c255e70b5c870345c8ce85' "$ZIP" | shasum -a 256 -c -
+  unzip -tq "$ZIP"
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
-  unzip -q TermoIO_frontend_v0.1.0.zip -d "$TMP"
+  unzip -q "$ZIP" -d "$TMP"
   mkdir -p frontend
   cp -R "$TMP/TermoIO/." frontend/
 fi

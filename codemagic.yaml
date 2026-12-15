@@ -7,11 +7,20 @@ workflows:
       java: 17
     # Execução manual para preservar os minutos gratuitos.
     scripts:
-      - name: Preparar frontend e SDK
+      - name: Preparar frontend e executar regressão
         script: |
           set -eu
           bash tools/prepare-frontend.sh
-          printf 'sdk.dir=%s\n' "$ANDROID_SDK_ROOT" > android/local.properties
+          node --check frontend/js/core.js
+          node --check frontend/js/app.js
+          node tests/frontend-core.test.cjs > frontend-test-report.txt
+          cat frontend-test-report.txt
+      - name: Preparar SDK
+        script: |
+          set -eu
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$SDK_ROOT"
+          printf 'sdk.dir=%s\n' "$SDK_ROOT" > android/local.properties
           sdkmanager "platforms;android-35" "build-tools;34.0.0"
       - name: Testes Kotlin, lint e APK
         script: bash tools/build-android.sh
@@ -24,4 +33,5 @@ workflows:
       - android/app/build/outputs/apk/**/*.apk
       - android/app/build/reports/**/*
       - android/app/build/test-results/**/*
+      - frontend-test-report.txt
       - SHA256SUMS.txt
