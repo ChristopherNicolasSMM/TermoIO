@@ -1,0 +1,2 @@
+# Compilação remota
+Codemagic: conectar GitHub, selecionar TermoIO, configuração YAML, workflow termoio-android, branch main, máquina macOS M2. Executar manualmente, verificar franquia e não ativar cobrança extra. O workflow requer projeto Android e Gradle Wrapper versionados antes do primeiro build. Artefatos: APK debug, relatórios lint e testes, checksum. APK debug é destinado a testes; assinatura estável de release será planejada separadamente.

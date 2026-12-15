@@ -1,0 +1,2 @@
+# Arquitetura
+Android Kotlin + WebView local, frontend HTML/CSS/JS puro com adaptadores simulador, Android e HTTP. Android será gateway BLE e Brewfather; SQLite/Room para histórico. ESP32 executará controle autônomo e segurança; Wi-Fi desnecessário. Portal HTTP opcional no Android. Modo quiosque depende de provisionamento Device Owner. Três temas (claro, escuro, verde/preto), quatro layouts, navegação adaptativa. Tesseract fora do escopo.
