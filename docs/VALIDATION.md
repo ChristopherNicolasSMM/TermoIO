@@ -18,3 +18,6 @@ Sete cenários do núcleo JS foram executados localmente sem falhas; script de r
 
 ## Build #1 (Codemagic)
 Frontend chegou ao fim da etapa de regressão segundo o fluxo informado. Preparar SDK falhou com código 127 (`sdkmanager: command not found`). Correção: detectar pacotes previamente instalados e localizar sdkmanager por caminho absoluto. Reexecução no Codemagic pendente; nenhuma aprovação de APK.
+
+## Build #2 — 15/12/2026
+Evidência: capturas de tela do Codemagic fornecidas pelo usuário. Build ID `6b21942250f74aa395779597`, commit `ffdb7db9c5d41ff49c3d3b38536da6fb4aacb736`, main, macOS M2, status finished com indicador verde, duração 2m20s. Preparação frontend/regressão 2s; SDK 14s; testes Kotlin/lint/APK 1m27s; checksum 1s; publicação 4s. Artefatos exibidos: app-debug.apk (1,21 MB), TermoIO_2_artifacts.zip (27,15 KB). Pipeline concluído com sucesso; relatórios brutos, checksum efetivo e binário não inspecionados independentemente. Instalação, execução offline, compatibilidade WebView, persistência, importação/exportação e testes físicos pendentes. Não é release estável.

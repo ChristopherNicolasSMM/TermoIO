@@ -7,3 +7,5 @@
 - APK ainda não compilado; BLE, Room, Brewfather e quiosque pendentes.
 
 - Corrigida preparação do SDK no Codemagic após falha 127 da build #1; revalidação remota pendente.
+
+- 15/12/2026: primeira compilação Android concluída no Codemagic (build #2, commit ffdb7db); APK debug de 1,21 MB disponível na plataforma. Validação física pendente.
