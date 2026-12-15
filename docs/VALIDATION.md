@@ -15,3 +15,6 @@ SHA256: 23380473cf21b3ca42d17c7af33ac6f149926bc0c0c255e70b5c870345c8ce85.
 | BLE, Brewfather, Room e quiosque | Fora desta versão |
 
 Sete cenários do núcleo JS foram executados localmente sem falhas; script de regressão incluído na pipeline. O ZIP permanece intacto. Os testes não certificam o hardware. A WebView antiga pode não suportar todos os recursos HTML (por exemplo dialog); validar no celular. Exportação CSV e importação JSON ainda não foram adaptadas à camada Android. Sem APK compilado, não há aprovação de release.
+
+## Build #1 (Codemagic)
+Frontend chegou ao fim da etapa de regressão segundo o fluxo informado. Preparar SDK falhou com código 127 (`sdkmanager: command not found`). Correção: detectar pacotes previamente instalados e localizar sdkmanager por caminho absoluto. Reexecução no Codemagic pendente; nenhuma aprovação de APK.

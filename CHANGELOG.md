@@ -5,3 +5,5 @@
 - ZIP aprovado recebido, conferido por hash e integridade.
 - Sete testes de regressão do simulador executados localmente, incluídos na pipeline.
 - APK ainda não compilado; BLE, Room, Brewfather e quiosque pendentes.
+
+- Corrigida preparação do SDK no Codemagic após falha 127 da build #1; revalidação remota pendente.
