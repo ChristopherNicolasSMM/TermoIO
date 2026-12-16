@@ -52,6 +52,9 @@ internal class NativeBridge(private val db: LocalDatabase, private val ble: BleM
                 "ble.devices" -> ble.devices()
                 "ble.connect" -> { ble.connect(request.getJSONObject("args").getString("address")); JSONObject().put("requested",true) }
                 "ble.disconnect" -> { ble.disconnect(); JSONObject().put("disconnected",true) }
+                "ble.pair" -> { ble.pair(); JSONObject().put("requested",true) }
+                "ble.config.read" -> { ble.readConfig(); JSONObject().put("requested",true) }
+                "ble.config.save" -> { ble.saveConfig(request.getJSONObject("args")); JSONObject().put("requested",true) }
                 "ble.status" -> ble.status()
                 else -> error("UNKNOWN_METHOD")
             }
@@ -72,7 +75,7 @@ internal class NativeBridge(private val db: LocalDatabase, private val ble: BleM
             require(BridgeContract.validId(requestId))
             val args = request.optJSONObject("args") ?: JSONObject()
             val result: Any = when (request.getString("method")) {
-                "diagnostics" -> JSONObject().put("version","0.5.0-alpha").put("mode","simulation").put("databaseSchema",1)
+                "diagnostics" -> JSONObject().put("version","0.5.1-alpha").put("mode","simulation").put("databaseSchema",1)
                 "devices.list" -> db.devices()
                 "devices.save" -> {
                     val id = args.getString("id")

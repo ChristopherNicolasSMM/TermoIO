@@ -33,3 +33,6 @@ Usuário autorizou prosseguir; não declarou resultados individuais da v0.3.0 ne
 
 ## v0.5.0-alpha
 Implementados núcleo térmico independente, calibração persistente por USB, LED de bancada, protocolo v2 read-only e testes C++/JUnit. Build e execução dos testes pendentes; nenhuma homologação física de v0.3–v0.5 comprovada. Relé e escrita BLE deliberadamente bloqueados até autenticação e testes de segurança. Testar offsets positivo/negativo, falha, reboot, 24h offline e atraso. Não operar cargas.
+
+## v0.5.1-alpha
+Implementação experimental de configuração BLE protegida por MITM, provisionamento PIN pela USB, pacote binário e ACK, formulário de calibração móvel e testes C++ de decodificação. Compilação, autenticação efetiva, persistência e testes físicos pendentes. GPIO de relé segue bloqueado. Não declarar etapa 5 homologada.

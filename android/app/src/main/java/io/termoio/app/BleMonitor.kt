@@ -32,6 +32,12 @@ internal class BleMonitor(private val context: Context) {
     private var receivedAt = 0L
     private val service = UUID.fromString(BleProtocol.SERVICE)
     private val characteristic = UUID.fromString(BleProtocol.TELEMETRY)
+    private val configUuid=UUID.fromString(ConfigPacket.CONFIG)
+    private val resultUuid=UUID.fromString(ConfigPacket.RESULT)
+    private var operation="idle"
+    private var configSnapshot:JSONObject?=null
+    private var pendingConfig:ByteArray?=null
+    private var configResult="idle"
     private val cccd = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
     fun permissions(): Array<String> = if (Build.VERSION.SDK_INT >= 31)
@@ -120,6 +126,23 @@ internal class BleMonitor(private val context: Context) {
             }
         }
 
+        @Deprecated("Compatibilidade Android 8 a 12")
+        override fun onCharacteristicRead(g:BluetoothGatt,c:BluetoothGattCharacteristic,status:Int){
+            @Suppress("DEPRECATION")
+            acceptRead(g,c.uuid,c.value?.clone()?:byteArrayOf(),status)
+        }
+        override fun onCharacteristicRead(g:BluetoothGatt,c:BluetoothGattCharacteristic,value:ByteArray,status:Int){
+            acceptRead(g,c.uuid,value.clone(),status)
+        }
+        override fun onCharacteristicWrite(g:BluetoothGatt,c:BluetoothGattCharacteristic,status:Int){
+            handler.post {
+                if(gatt!==g||c.uuid!=configUuid||operation!="write")return@post
+                if(status!=BluetoothGatt.GATT_SUCCESS){operation="idle";configResult="unknown";pendingConfig=null;return@post}
+                operation="ack"
+                handler.postDelayed({if(gatt===g&&operation=="ack")readAck(g)},500)
+                timeout(g,"ack")
+            }
+        }
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
             handler.post {
                 if (gatt !== g || descriptor.uuid != cccd) return@post
@@ -148,6 +171,62 @@ internal class BleMonitor(private val context: Context) {
         }
     }
 
+    // Uma operação GATT por vez. Leitura protegida aciona o pareamento Android.
+    fun pair(){
+        val g=gatt?:error("Sem conexão")
+        check(state=="subscribed"&&operation=="idle")
+        if(g.device.bondState!=BluetoothDevice.BOND_BONDED)check(g.device.createBond())
+    }
+    fun readConfig(){
+        val g=gatt?:error("Sem conexão")
+        check(state=="subscribed"&&operation=="idle")
+        check(g.device.bondState==BluetoothDevice.BOND_BONDED)
+        val c=g.getService(service)?.getCharacteristic(configUuid)?:error("Firmware sem configuração")
+        operation="read"
+        if(!g.readCharacteristic(c)){operation="idle";error("Leitura não iniciada")}
+        timeout(g,"read")
+    }
+    fun saveConfig(args:JSONObject){
+        val g=gatt?:error("Sem conexão")
+        check(state=="subscribed"&&operation=="idle"&&g.device.bondState==BluetoothDevice.BOND_BONDED)
+        val c=g.getService(service)?.getCharacteristic(configUuid)?:error("Firmware sem configuração")
+        val packet=ConfigPacket.encode(args)
+        pendingConfig=packet;configResult="pending";operation="write"
+        @Suppress("DEPRECATION")
+        c.value=packet
+        @Suppress("DEPRECATION")
+        if(!g.writeCharacteristic(c)){operation="idle";pendingConfig=null;configResult="unknown";error("Escrita não iniciada")}
+        timeout(g,"write")
+    }
+    private fun timeout(g:BluetoothGatt, expected:String){
+        handler.postDelayed({if(gatt===g&&operation==expected){
+            configResult="unknown";fail("config_timeout")
+        }},10000)
+    }
+    private fun readAck(g:BluetoothGatt){
+        val c=g.getService(service)?.getCharacteristic(resultUuid)
+        if(c==null||!g.readCharacteristic(c)){configResult="unknown";fail("ack_error");return}
+    }
+    private fun acceptRead(g:BluetoothGatt,uuid:UUID,data:ByteArray,status:Int){
+        handler.post {
+            if(gatt!==g)return@post
+            if(status!=BluetoothGatt.GATT_SUCCESS){operation="idle";configResult="unknown";pendingConfig=null;return@post}
+            if(uuid==configUuid&&operation=="read"){
+                configSnapshot=try{ConfigPacket.decode(data)}catch(_:Exception){null}
+                operation="idle"
+            } else if(uuid==resultUuid&&operation=="ack"){
+                val wanted=pendingConfig
+                if(wanted!=null&&data.size==17&&data.copyOfRange(1,17).contentEquals(wanted)){
+                    configResult=if(data[0].toInt()==1)"saved" else "rejected"
+                    if(configResult=="saved")configSnapshot=ConfigPacket.decode(wanted)
+                    pendingConfig=null;operation="idle"
+                } else {
+                    // O ACK pode não estar pronto: leitura posterior, sem reenviar a escrita.
+                    handler.postDelayed({if(gatt===g&&operation=="ack")readAck(g)},400)
+                }
+            }
+        }
+    }
     fun status(): JSONObject {
         val fresh = state == "subscribed" && receivedAt != 0L && SystemClock.elapsedRealtime()-receivedAt <= 5000
         return JSONObject().put("state",state).put("fresh",fresh)
@@ -159,6 +238,8 @@ internal class BleMonitor(private val context: Context) {
             .put("demand",if(fresh) reading?.demand ?: JSONObject.NULL else JSONObject.NULL)
             .put("fault",if(fresh) reading?.fault ?: JSONObject.NULL else JSONObject.NULL)
             .put("waiting",if(fresh) reading?.waiting ?: JSONObject.NULL else JSONObject.NULL)
+            .put("bonded",try{gatt?.device?.bondState==BluetoothDevice.BOND_BONDED}catch(_:SecurityException){false})
+            .put("config",configSnapshot ?: JSONObject.NULL).put("configResult",configResult).put("operation",operation)
             .put("authenticated",false)
     }
 
@@ -168,6 +249,7 @@ internal class BleMonitor(private val context: Context) {
         stopScan()
         val old = gatt
         gatt = null; reading = null; receivedAt = 0; state = "idle"
+        operation="idle";pendingConfig=null;configSnapshot=null;configResult="unknown"
         try { old?.disconnect() } catch (_: SecurityException) {}
         try { old?.close() } catch (_: SecurityException) {}
     }

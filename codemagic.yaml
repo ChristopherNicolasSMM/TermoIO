@@ -13,6 +13,7 @@ workflows:
           bash tools/prepare-frontend.sh
           node --check frontend/js/core.js
           node --check frontend/js/app.js
+          node --check frontend/ble.js
           node tests/frontend-core.test.cjs > frontend-test-report.txt
           cat frontend-test-report.txt
       - name: Preparar SDK
@@ -41,6 +42,8 @@ workflows:
           set -eu
           c++ -std=c++11 -Wall -Wextra -Werror -I firmware/include firmware/tests/thermal_test.cpp -o /tmp/termoio-thermal-test
           /tmp/termoio-thermal-test > thermal-test-report.txt
+          c++ -std=c++11 -Wall -Wextra -Werror -I firmware/include firmware/tests/config_test.cpp -o /tmp/termoio-config-test
+          /tmp/termoio-config-test >> thermal-test-report.txt
           cat thermal-test-report.txt
       - name: Compilar firmware com PlatformIO
         script: |

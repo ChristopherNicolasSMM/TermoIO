@@ -1,4 +1,8 @@
 # Changelog
+## 0.5.1-alpha (bancada)
+- Configuração móvel BLE experimental com PIN individual, permissões MITM, ACK de persistência e calibração por referência.
+- Testes de pacote e documentação. Relé real bloqueado; homologação pendente.
+
 ## 0.5.0-alpha (bancada)
 - Núcleo térmico autônomo, NVS, offset de calibração, proteção compressor e watchdog.
 - Demanda indicada por LED, sem relé; configuração USB e BLE somente leitura v2.

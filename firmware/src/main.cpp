@@ -9,6 +9,11 @@
 #include <cstring>
 #include <cstdlib>
 #include "ThermalController.h"
+#include "ConfigPacket.h"
+#include <BLESecurity.h>
+#include <esp_gap_ble_api.h>
+#include <esp_system.h>
+#include <freertos/queue.h>
 
 using namespace termoio;
 constexpr int SENSOR_PIN=4;
@@ -17,12 +22,21 @@ constexpr int SENSOR_PIN=4;
 constexpr int BENCH_LED=2;
 constexpr char SERVICE[]="dca10001-4e70-4a22-9000-7465726d6f69";
 constexpr char TELEMETRY[]="dca10002-4e70-4a22-9000-7465726d6f69";
+constexpr char CONFIG_UUID[]="dca10003-4e70-4a22-9000-7465726d6f69";
+constexpr char RESULT_UUID[]="dca10004-4e70-4a22-9000-7465726d6f69";
 OneWire bus(SENSOR_PIN);
 DallasTemperature sensor(&bus);
 Preferences nvs;
 Config config;
 Controller control(0);
 BLECharacteristic* telemetry=nullptr;
+BLECharacteristic* configChar=nullptr;
+BLECharacteristic* resultChar=nullptr;
+QueueHandle_t configQueue=nullptr;
+struct ConfigRequest { uint8_t bytes[16]; };
+bool remoteReady=false;
+uint32_t passkey=0;
+void publishConfig();
 uint32_t lastRequest=0,lastSample=0;
 uint16_t sequence=0;
 bool converting=false, sampled=false, storageReady=false;
@@ -48,20 +62,27 @@ bool loadConfig() {
     if(!config.resume) config.enabled=false;
     return true;
 }
-void applyConfig(const Config& next) {
-    if(!valid(next)||!storageReady) { Serial.println("ERR invalid configuration/storage");return; }
+bool applyConfig(const Config& next) {
+    if(!valid(next)||!storageReady) { Serial.println("ERR invalid configuration/storage");return false; }
     digitalWrite(BENCH_LED,LOW);
     control.reset(millis());
     Stored s=pack(next), old{};
     if(nvs.getBytesLength("config")!=sizeof(old)||nvs.getBytes("config",&old,sizeof(old))!=sizeof(old)||memcmp(&s,&old,sizeof(s))!=0) {
         if(nvs.putBytes("config",&s,sizeof(s))!=sizeof(s)) {
-            config.enabled=false; Serial.println("ERR NVS write; control disabled");return;
+            config.enabled=false; Serial.println("ERR NVS write; control disabled");return false;
         }
     }
-    config=next; Serial.println("OK saved");
+    config=next; Serial.println("OK saved");publishConfig();return true;
 }
-// Comandos exclusivamente pela USB serial de bancada. BLE continua read-only.
+// USB física é o canal de provisionamento e recuperação de bancada.
 void command(char* input) {
+    if(strcmp(input,"PAIR")==0) {
+        // PIN gerado por dispositivo, nunca versionado ou anunciado pelo BLE.
+        // A serial física funciona como display de pareamento.
+        if(remoteReady) Serial.printf("BLE PIN: %06lu\n",(unsigned long)passkey);
+        else Serial.println("ERR remote configuration unavailable");
+        return;
+    }
     if(strcmp(input,"SHOW")==0) {
         Serial.printf("mode=%u enabled=%d resume=%d target=%.2f hy=%.2f offset=%.2f low=%.2f high=%.2f delay=%lu\n",
           unsigned(config.mode),config.enabled,config.resume,config.target,config.hysteresis,config.offset,config.low,config.high,(unsigned long)config.minOffMs);
@@ -96,6 +117,36 @@ void serialPoll() {
         else overflow=true;
     }
 }
+// A pilha GATT exige link autenticado (MITM) nas características de configuração.
+// Callback apenas enfileira; NVS e controle permanecem na tarefa principal.
+class ConfigCallbacks:public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic* c) override {
+        auto value=c->getValue();
+        ConfigRequest r{};
+        if(value.size()!=sizeof(r.bytes)||!configQueue)return;
+        memcpy(r.bytes,value.data(),sizeof(r.bytes));
+        xQueueSend(configQueue,&r,0);
+    }
+};
+void put16(uint8_t* p,int16_t v);
+void publishConfig(){
+    if(!configChar)return;
+    uint8_t p[16]={1,uint8_t(config.mode),uint8_t((config.enabled?1:0)|(config.resume?2:0)),0};
+    put16(p+4,int16_t(lroundf(config.target*100)));put16(p+6,int16_t(lroundf(config.hysteresis*100)));
+    put16(p+8,int16_t(lroundf(config.offset*100)));put16(p+10,int16_t(lroundf(config.low*100)));
+    put16(p+12,int16_t(lroundf(config.high*100)));put16(p+14,int16_t(config.minOffMs/1000));
+    configChar->setValue(p,sizeof(p));
+}
+void processRemote(){
+    ConfigRequest r{};
+    if(!configQueue||xQueueReceive(configQueue,&r,0)!=pdTRUE)return;
+    Config next;
+    const bool ok=decodeConfig(r.bytes,sizeof(r.bytes),next)&&applyConfig(next);
+    // O ACK contém o pedido completo para correlação; sucesso somente após NVS.
+    uint8_t ack[17]={uint8_t(ok?1:0)};memcpy(ack+1,r.bytes,16);
+    resultChar->setValue(ack,sizeof(ack));
+    resultChar->notify();
+}
 class ServerCallbacks:public BLEServerCallbacks {
     void onDisconnect(BLEServer*) override {BLEDevice::startAdvertising();}
 };
@@ -109,17 +160,45 @@ void setup() {
     // Watchdog da tarefa de loop, incluindo bloqueios na comunicação.
     esp_task_wdt_init(8,true);esp_task_wdt_add(nullptr);
     BLEDevice::init("TermoIO-Monitor");
+    // Provisionamento inicial por serial. Falha em NVS mantém configuração remota desabilitada.
+    if(storageReady){
+        passkey=nvs.getUInt("blepin",0);
+        if(passkey<100000||passkey>999999){
+            passkey=100000+esp_random()%900000;
+            if(nvs.putUInt("blepin",passkey)!=sizeof(uint32_t))passkey=0;
+        }
+        if(passkey>=100000){
+            auto* security=new BLESecurity();
+            security->setAuthenticationMode(ESP_LE_AUTH_REQ_SC_MITM_BOND);
+            security->setCapability(ESP_IO_CAP_OUT);
+            security->setStaticPIN(passkey);
+            configQueue=xQueueCreate(1,sizeof(ConfigRequest));
+            remoteReady=configQueue!=nullptr;
+        }
+    }
     auto* server=BLEDevice::createServer();server->setCallbacks(new ServerCallbacks());
     auto* svc=server->createService(SERVICE);
     telemetry=svc->createCharacteristic(TELEMETRY,BLECharacteristic::PROPERTY_READ|BLECharacteristic::PROPERTY_NOTIFY);
     telemetry->addDescriptor(new BLE2902());
     uint8_t initial[12]={2,0};telemetry->setValue(initial,sizeof(initial));
+    if(remoteReady){
+        configChar=svc->createCharacteristic(CONFIG_UUID,BLECharacteristic::PROPERTY_READ|BLECharacteristic::PROPERTY_WRITE);
+        configChar->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM|ESP_GATT_PERM_WRITE_ENC_MITM);
+        configChar->setCallbacks(new ConfigCallbacks());
+        resultChar=svc->createCharacteristic(RESULT_UUID,BLECharacteristic::PROPERTY_READ|BLECharacteristic::PROPERTY_NOTIFY);
+        resultChar->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM);
+        auto* d=new BLE2902();
+        d->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM|ESP_GATT_PERM_WRITE_ENC_MITM);
+        resultChar->addDescriptor(d);
+        uint8_t initialAck[17]={0};resultChar->setValue(initialAck,sizeof(initialAck));publishConfig();
+    }
     svc->start();auto* adv=BLEDevice::getAdvertising();adv->addServiceUUID(SERVICE);adv->setScanResponse(true);BLEDevice::startAdvertising();
 }
 void put16(uint8_t* p,int16_t v) {auto u=uint16_t(v);p[0]=uint8_t(u);p[1]=uint8_t(u>>8);}
 void loop() {
     esp_task_wdt_reset();
     serialPoll();
+    processRemote();
     uint32_t now=millis();bool publish=false;
     if(!converting&&(!sampled||now-lastRequest>=1000)) {sensor.requestTemperatures();lastRequest=now;converting=true;}
     if(converting&&now-lastRequest>=750) {
