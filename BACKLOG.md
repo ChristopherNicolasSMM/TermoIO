@@ -6,8 +6,8 @@
 | 0.3 | Implementado parcialmente | Compilar, testar SQLite, sincronização e arquivos |
 | 0.4 | Implementado | Build ESP32/Android e BLE físico |
 | 0.5 / 0.5.1 | Bancada experimental | Testes C++, NVS, 24h offline, segurança BLE e watchdog |
-| 0.6 | Planejado | Serviço foreground, reconexão, histórico físico, separação sim/real |
-| 0.7 | Planejado | Device Owner/Lock Task, saída PIN, boot |
+| 0.6 | Implementado parcialmente | Serviço foreground, reconexão, histórico físico, separação sim/real |
+| 0.7 | Implementado parcialmente | Device Owner/Lock Task, saída PIN, boot |
 | 0.8 | Planejado | Brewfather HTTPS, intervalo mínimo e falhas |
 | 0.9 | Planejado | Portal HTTP Android autenticado e opcional |
 | 0.10 | Planejado | OLED SSD1309 e teclas opcionais |
@@ -23,3 +23,7 @@
 - [ ] Room ou decisão documentada de manter SQLite; migração sem perda.
 - [ ] Persistência física, backup/restore nativo, dashboard real.
 - [ ] Capturas reais do frontend no README: gerar e publicar PNGs, depois atualizar em cada alteração visual.
+
+- [ ] PIN de saída, recuperação de quiosque, launcher e boot.
+- [ ] Testar serviço foreground Android 8–15, permissão notificações, reconexão e histórico.
+- [ ] Rede IP permanece fase 0.8/0.9; não habilitar servidor sem autenticação.

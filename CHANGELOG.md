@@ -1,4 +1,10 @@
 # Changelog
+## 0.7.0-alpha (candidata de bancada)
+- Interface real inicial, navegação unificada, histórico físico e diagnóstico sem seeds.
+- v0.6: serviço foreground, reconexão e amostragem SQLite.
+- v0.7: fixação de tela / Lock Task experimental; sem boot automático ou PIN próprio.
+- Manuais de montagem e homologação; builds pendentes, sem cargas reais.
+
 ## Correção Android — 16/12/2026
 - Corrigido CoarseFineLocation do Lint: declaração e solicitação de localização aproximada e precisa somente no Android 8–11. Sem alteração de versão ou firmware; nova build pendente.
 

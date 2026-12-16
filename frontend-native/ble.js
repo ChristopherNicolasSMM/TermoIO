@@ -31,6 +31,8 @@
     ['mode','target','hysteresis','offset','low','high','delay'].forEach(function(k){a[k]=Number(el(k).value);});
     el('saveConfig').disabled=true;call('ble.config.save',a).catch(function(){});
   };
+  el('startMonitor').onclick=function(){call('ble.monitor.start').then(function(){out.textContent='Serviço solicitado; confira notificação Android.';}).catch(function(){});};
+  el('stopMonitor').onclick=function(){call('ble.monitor.stop').catch(function(){});};
   setInterval(function(){
     if(busy||!api.available)return;
     busy=true;
@@ -40,6 +42,7 @@
       document.getElementById('calibration').textContent=s.fresh&&s.offset!==null?
         'Bruta: '+(s.raw===null?'--':s.raw.toFixed(2))+' °C | Correção: '+s.offset.toFixed(2)+' °C | Alvo: '+s.target.toFixed(2)+' °C | '+(s.fault?'Proteção ativa':s.waiting?'Atraso compressor':s.demand?'Demanda LED ligada':'Demanda LED desligada'):'Calibração: indisponível';
       lastRaw=s.fresh?s.raw:null;
+      if(!s.fresh)el('temperature').textContent='--.- °C';
       snapshot=s.config;
       if(!snapshot){loaded=false;lastConfig=null;}
       if(snapshot&&JSON.stringify(snapshot)!==lastConfig){

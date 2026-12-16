@@ -3,7 +3,7 @@
 </p>
 <p align="center"><strong>Controle no ESP32. Interface no celular. Autonomia sem internet.</strong></p>
 <p align="center">
-  <img alt="Versão 0.5.1 alpha" src="https://img.shields.io/badge/vers%C3%A3o-0.5.1--alpha-0D9488">
+  <img alt="Versão 0.7.0 alpha" src="https://img.shields.io/badge/vers%C3%A3o-0.7.0--alpha-0D9488">
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84">
   <img alt="ESP32" src="https://img.shields.io/badge/ESP32-DevKit-374151">
   <img alt="BLE" src="https://img.shields.io/badge/Bluetooth-BLE-2563EB">
@@ -23,7 +23,7 @@
 
 Um controlador térmico embarcado pensado para fermentadores, câmaras frias, freezers, estufas e processos que precisam manter uma temperatura sem depender da presença de um smartphone. O ESP32 executa a lógica de controle; o Android é a IHM (interface homem-máquina) e, futuramente, o gateway de integrações. Um celular antigo pode se transformar em painel dedicado, sem exigir uma rede Wi-Fi no controlador.
 
-> **Estado da entrega:** v0.5.1-alpha, protótipo de bancada. A v0.2.0 foi compilada e validada pelo usuário. As versões posteriores têm código implementado, mas ainda aguardam evidências de compilação e homologação física. A saída atual sinaliza demanda em LED; GPIO26 e relés não são acionados. Não conectar cargas.
+> **Estado da entrega:** v0.7.0-alpha, protótipo de bancada. A v0.2.0 foi compilada e validada pelo usuário. As versões posteriores têm código implementado, mas ainda aguardam evidências de compilação e homologação física. A saída atual sinaliza demanda em LED; GPIO26 e relés não são acionados. Não conectar cargas.
 
 ## Por que usar
 
@@ -56,7 +56,7 @@ bash tools/prepare-frontend.sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory frontend
 ```
 
-Abra http://127.0.0.1:8080. No Windows, use Git Bash para o script e `py -3 -m http.server` se necessário. O painel principal é um simulador; as telas nativas requerem o APK.
+Abra http://127.0.0.1:8080. No Windows, use Git Bash para o script e `py -3 -m http.server` se necessário. O navegador abre o simulador explicitamente; o APK abre a tela real de Dispositivos, sem dados fictícios.
 
 ### Compilar Android e ESP32 na nuvem
 
@@ -109,8 +109,9 @@ Detalhes: [Controle térmico](docs/THERMAL_CONTROL.md) · [Protocolo BLE](docs/B
 | Núcleo térmico, calibração, NVS | Implementado; LED somente |
 | Configuração móvel protegida | Experimental; autenticação/ACK pendentes de homologação |
 | Relés e segurança elétrica | Pendente |
-| Serviço Android contínuo, histórico físico e reconexão | Planejado |
-| Modo quiosque, Brewfather, portal HTTP, OLED e botões | Planejado |
+| Serviço Android contínuo, histórico físico e reconexão | Implementado experimentalmente; homologação pendente |
+| Quiosque | Fixação/Lock Task experimental; PIN e boot pendentes |
+| Brewfather, portal HTTP, OLED e botões | Planejado |
 
 ## Hardware e tecnologias
 
@@ -143,6 +144,8 @@ TermoIO/
 ```
 
 ## Documentação e desenvolvimento
+
+**[Manual de montagem e pinagem](docs/HARDWARE_WIRING.md) · [Roteiro de homologação](docs/USER_VALIDATION.md) · [Monitoramento contínuo](docs/CONTINUOUS_MONITOR.md) · [Quiosque](docs/KIOSK.md)**
 
 | Manual do usuário | Engenharia |
 |---|---|

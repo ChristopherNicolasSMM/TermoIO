@@ -13,7 +13,7 @@ import java.util.concurrent.Executors
  * Não usar addJavascriptInterface como fallback: versões sem suporte
  * mantêm o simulador original, sem expor operações nativas.
  */
-internal class NativeBridge(private val db: LocalDatabase, private val ble: BleMonitor, private val requestPermissions: () -> Unit) {
+internal class NativeBridge(private val db: LocalDatabase, private val ble: BleMonitor, private val serviceAction: (Boolean) -> Unit, private val kioskAction: (JSONObject) -> JSONObject, private val requestPermissions: () -> Unit) {
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var closed = false
 
@@ -41,7 +41,7 @@ internal class NativeBridge(private val db: LocalDatabase, private val ble: BleM
     private fun handleBle(raw: String, reply: (String) -> Unit): Boolean {
         val request = try { JSONObject(raw) } catch (_: Exception) { return false }
         val method = request.optString("method")
-        if (!method.startsWith("ble.")) return false
+        if (!method.startsWith("ble.")&&!method.startsWith("kiosk.")) return false
         val id = request.optString("requestId")
         val response = JSONObject().put("requestId",id)
         try {
@@ -56,6 +56,9 @@ internal class NativeBridge(private val db: LocalDatabase, private val ble: BleM
                 "ble.config.read" -> { ble.readConfig(); JSONObject().put("requested",true) }
                 "ble.config.save" -> { ble.saveConfig(request.getJSONObject("args")); JSONObject().put("requested",true) }
                 "ble.status" -> ble.status()
+                "ble.monitor.start" -> { check(ble.permitted()); serviceAction(true); JSONObject().put("requested",true) }
+                "ble.monitor.stop" -> { serviceAction(false);ble.disconnect(); JSONObject().put("requested",true) }
+                "kiosk.start","kiosk.stop","kiosk.status" -> kioskAction(request)
                 else -> error("UNKNOWN_METHOD")
             }
             response.put("ok",true).put("result",result)
@@ -75,7 +78,8 @@ internal class NativeBridge(private val db: LocalDatabase, private val ble: BleM
             require(BridgeContract.validId(requestId))
             val args = request.optJSONObject("args") ?: JSONObject()
             val result: Any = when (request.getString("method")) {
-                "diagnostics" -> JSONObject().put("version","0.5.1-alpha").put("mode","simulation").put("databaseSchema",1)
+                "diagnostics" -> JSONObject().put("version","0.7.0-alpha").put("mode","physical").put("databaseSchema",1)
+                "physical.history" -> db.physicalHistory()
                 "devices.list" -> db.devices()
                 "devices.save" -> {
                     val id = args.getString("id")

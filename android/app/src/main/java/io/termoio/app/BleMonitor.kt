@@ -22,6 +22,13 @@ import java.util.UUID
  */
 @SuppressLint("MissingPermission")
 internal class BleMonitor(private val context: Context) {
+    private val prefs=context.getSharedPreferences("ble_monitor",Context.MODE_PRIVATE)
+    private var desired:String?=null
+    private var generation=0
+    private var attempts=0
+    private var lastRecord=0L
+    private val historyWorker=java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val historyDb=LocalDatabase(context)
     private val handler = Handler(Looper.getMainLooper())
     private val adapter get() = context.getSystemService(BluetoothManager::class.java)?.adapter
     private val found = linkedMapOf<String, BluetoothDevice>()
@@ -48,7 +55,7 @@ internal class BleMonitor(private val context: Context) {
 
     fun startScan() {
         check(permitted()) { "Permissão BLE ausente" }
-        stopScan()
+        disconnect()
         val scanner = adapter?.bluetoothLeScanner ?: error("Bluetooth indisponível")
         found.clear()
         state = "scanning"
@@ -86,6 +93,12 @@ internal class BleMonitor(private val context: Context) {
         check(permitted())
         val device = found[address] ?: error("Dispositivo não descoberto")
         disconnect()
+        desired=address
+        prefs.edit().putString("address",address).apply()
+        open(device)
+    }
+
+    private fun open(device:BluetoothDevice){
         state = "connecting"
         val connection = device.connectGatt(context,false,callback,BluetoothDevice.TRANSPORT_LE)
             ?: error("Falha ao iniciar GATT")
@@ -146,7 +159,7 @@ internal class BleMonitor(private val context: Context) {
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
             handler.post {
                 if (gatt !== g || descriptor.uuid != cccd) return@post
-                if (status == BluetoothGatt.GATT_SUCCESS) state = "subscribed" else fail("subscription_error")
+                if (status == BluetoothGatt.GATT_SUCCESS) { state = "subscribed"; attempts=0 } else fail("subscription_error")
             }
         }
 
@@ -168,6 +181,15 @@ internal class BleMonitor(private val context: Context) {
             val decoded = BleProtocol.decode(data)
             reading = decoded
             receivedAt = if (decoded == null) 0 else SystemClock.elapsedRealtime()
+            val t=decoded?.temperature
+            val address=desired
+            if(t!=null&&address!=null&&(lastRecord==0L||receivedAt-lastRecord>=60000)){
+                lastRecord=receivedAt
+                val stamp=System.currentTimeMillis()
+                historyWorker.execute {
+                    try{historyDb.recordPhysical(address,t,stamp)}catch(e:Exception){android.util.Log.e("TermoIO","Histórico físico indisponível",e)}
+                }
+            }
         }
     }
 
@@ -240,15 +262,48 @@ internal class BleMonitor(private val context: Context) {
             .put("waiting",if(fresh) reading?.waiting ?: JSONObject.NULL else JSONObject.NULL)
             .put("bonded",try{gatt?.device?.bondState==BluetoothDevice.BOND_BONDED}catch(_:SecurityException){false})
             .put("config",configSnapshot ?: JSONObject.NULL).put("configResult",configResult).put("operation",operation)
+            .put("address",desired ?: JSONObject.NULL)
+            .put("remembered",prefs.getString("address",null) ?: JSONObject.NULL)
             .put("authenticated",false)
     }
 
-    private fun fail(reason: String) { disconnect(); state = reason }
+    // Reconexão somente ao endereço selecionado; nunca reaplicar comandos.
+    fun restore(){
+        val address=prefs.getString("address",null)?:return
+        if(desired!=null||!permitted())return
+        desired=address
+        scheduleRetry()
+    }
+    private fun scheduleRetry(){
+        val address=desired?:return
+        val token=++generation
+        val wait=(2000L shl attempts.coerceAtMost(4)).coerceAtMost(30000L)
+        attempts++
+        state="reconnecting"
+        handler.postDelayed({
+            if(generation==token&&desired==address){
+                try{check(permitted());open(adapter?.getRemoteDevice(address)?:error("Bluetooth indisponível"))}
+                catch(_:Exception){scheduleRetry()}
+            }
+        },wait)
+    }
+    private fun fail(reason: String) { closeLink(); state=reason; scheduleRetry() }
 
     fun disconnect() {
+        desired=null;generation++;attempts=0
+        prefs.edit().remove("address").apply()
+        closeLink()
+    }
+    fun shutdown(){
+        desired=null;generation++;closeLink()
+        handler.removeCallbacksAndMessages(null)
+        historyWorker.execute{historyDb.close()}
+        historyWorker.shutdown()
+    }
+    private fun closeLink() {
         stopScan()
         val old = gatt
-        gatt = null; reading = null; receivedAt = 0; state = "idle"
+        gatt = null; reading = null; receivedAt = 0; lastRecord=0; state = "idle"
         operation="idle";pendingConfig=null;configSnapshot=null;configResult="unknown"
         try { old?.disconnect() } catch (_: SecurityException) {}
         try { old?.close() } catch (_: SecurityException) {}

@@ -42,3 +42,6 @@ README e manuais revisados contra a árvore v0.5.1. Referências de apresentaç�
 
 ## Build Android v0.5.1 — log recebido em 16/12/2026
 Gradle 8.9 verificado, compileDebugKotlin, testDebugUnitTest e assembleDebug concluídos. lintDebug falhou: CoarseFineLocation em AndroidManifest.xml (1 erro, 4 avisos). Aviso de SDK XML e tentativa inicial do daemon Kotlin não impediram as etapas seguintes. Build geral falhou; publicação APK não confirmada. Correção: declarar ACCESS_COARSE_LOCATION com maxSdkVersion 30 e solicitar ambas as permissões legadas; Android 12+ permanece com BLUETOOTH_SCAN/CONNECT. Lint continua abortOnError=true. Recompilação pendente; quatro avisos não detalhados no log. Identificador/commit da build não constam no arquivo recebido.
+
+## Candidata integrada v0.7.0-alpha
+Implementados painel real inicial sem dados semeados, estilo compartilhado, diagnóstico sem inserção virtual, serviço foreground, reconexão, histórico físico e Lock Task/fixação de tela experimentais. Sem compilação ou homologação desta revisão. Gates: [manual](USER_VALIDATION.md). Sem relé, PIN de saída próprio, boot automático ou rede IP. O simulador permanece acessível explicitamente. Versões anteriores não são reclassificadas como aprovadas.

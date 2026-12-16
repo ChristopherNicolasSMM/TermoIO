@@ -19,3 +19,9 @@
 - [Compilação e artefatos](BUILD.md)
 - [Evidências de validação](VALIDATION.md)
 - [Pendências e gates](../BACKLOG.md)
+
+## Candidata de bancada
+- [Pinagem e montagem](HARDWARE_WIRING.md)
+- [Manual de homologação](USER_VALIDATION.md)
+- [Monitoramento contínuo](CONTINUOUS_MONITOR.md)
+- [Modo quiosque](KIOSK.md)

@@ -35,6 +35,7 @@ class MainActivity : Activity() {
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             settings.setSupportMultipleWindows(false)
             settings.javaScriptCanOpenWindowsAutomatically = false
+            webChromeClient=android.webkit.WebChromeClient()
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                     !LocalOriginPolicy.allows(request.url.toString())
@@ -50,18 +51,44 @@ class MainActivity : Activity() {
                 }
             }
         }
-        ble = BleMonitor(this)
-        nativeBridge = NativeBridge(LocalDatabase(applicationContext), ble) {
+        ble = RuntimeMonitor.get(this)
+        nativeBridge = NativeBridge(LocalDatabase(applicationContext), ble, { start ->
+            val intent=android.content.Intent(this,MonitorService::class.java)
+            if(start)startForegroundService(intent) else stopService(intent)
+        }, { request -> kiosk(request) }) {
             requestPermissions(ble.permissions(), 42)
         }
         nativeBridge.attach(webView)
         setContentView(webView)
-        webView.loadUrl(LocalOriginPolicy.HOME)
+        webView.loadUrl("https://appassets.androidplatform.net/assets/ble.html")
+    }
+
+    private fun kiosk(request:org.json.JSONObject):org.json.JSONObject{
+        val dpm=getSystemService(android.app.admin.DevicePolicyManager::class.java)
+        val am=getSystemService(android.app.ActivityManager::class.java)
+        val owner=dpm.isDeviceOwnerApp(packageName)
+        val result=org.json.JSONObject()
+        when(request.getString("method")){
+            "kiosk.start" -> {
+                // Sem Device Owner, Android solicita confirmação de fixação de tela.
+                if(owner)dpm.setLockTaskPackages(android.content.ComponentName(this,TermoAdminReceiver::class.java),arrayOf(packageName))
+                startLockTask()
+                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            "kiosk.stop" -> {
+                // Saída nativa confirmada; PIN administrativo próprio ainda é gate futuro.
+                android.app.AlertDialog.Builder(this).setTitle("Sair do painel dedicado?")
+                    .setNegativeButton("Cancelar",null).setPositiveButton("Sair"){_,_->
+                        if(am.lockTaskModeState!=android.app.ActivityManager.LOCK_TASK_MODE_NONE)stopLockTask()
+                        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }.show()
+            }
+        }
+        return result.put("deviceOwner",owner).put("lockTask",am.lockTaskModeState)
     }
 
     override fun onDestroy() {
         // Destruir a instância evita reter a Activity após mudanças de configuração.
-        ble.disconnect()
         nativeBridge.close()
         webView.stopLoading()
         (webView.parent as? android.view.ViewGroup)?.removeView(webView)

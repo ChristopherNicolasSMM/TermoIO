@@ -14,6 +14,8 @@ workflows:
           node --check frontend/js/core.js
           node --check frontend/js/app.js
           node --check frontend/ble.js
+          node --check frontend/history-real.js
+          node --check frontend/diagnostics.js
           node tests/frontend-core.test.cjs > frontend-test-report.txt
           cat frontend-test-report.txt
       - name: Preparar SDK

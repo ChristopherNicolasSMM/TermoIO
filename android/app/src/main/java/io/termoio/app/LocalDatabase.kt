@@ -51,6 +51,31 @@ internal class LocalDatabase(context: Context) :
         } finally { db.endTransaction() }
     }
 
+    // Histórico físico usa namespace próprio e timestamp de recepção, nunca dados inventados.
+    fun recordPhysical(address:String,temperature:Double,timestamp:Long){
+        require(address.matches(Regex("(?i)[0-9a-f]{2}(:[0-9a-f]{2}){5}")))
+        require(BridgeContract.validTemperature(temperature))
+        val id="ble_"+address.replace(":","").uppercase(java.util.Locale.ROOT)
+        val db=writableDatabase
+        db.beginTransaction()
+        try{
+            db.insertWithOnConflict("devices",null,ContentValues().apply{
+                put("id",id);put("name","TermoIO "+address);put("source","physical")
+            },SQLiteDatabase.CONFLICT_IGNORE)
+            db.insertOrThrow("telemetry",null,ContentValues().apply{
+                put("device_id",id);put("timestamp_ms",timestamp);put("temperature",temperature)
+            })
+            db.setTransactionSuccessful()
+        }finally{db.endTransaction()}
+    }
+    fun physicalHistory():JSONArray{
+        val result=JSONArray()
+        readableDatabase.rawQuery("SELECT d.id,d.name,t.timestamp_ms,t.temperature FROM telemetry t JOIN devices d ON d.id=t.device_id WHERE d.source='physical' ORDER BY t.timestamp_ms DESC,t.id DESC LIMIT 100",null).use{c->
+            while(c.moveToNext())result.put(JSONObject().put("id",c.getString(0)).put("name",c.getString(1)).put("timestamp_ms",c.getLong(2)).put("temperature",c.getDouble(3)))
+        }
+        return result
+    }
+
     fun devices(): JSONArray {
         val result = JSONArray()
         readableDatabase.rawQuery("SELECT d.id,d.name,d.source,c.setpoint,c.hysteresis,c.mode FROM devices d JOIN device_configs c ON c.device_id=d.id ORDER BY d.id", null).use { cursor ->

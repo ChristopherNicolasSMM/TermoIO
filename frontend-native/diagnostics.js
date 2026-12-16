@@ -1,13 +1,1 @@
-(function(){
-  'use strict';
-  var api=window.TermoIOBackend, output=document.getElementById('output');
-  function bind(id,method,args){document.getElementById(id).onclick=function(){
-    output.textContent='Executando...';
-    api.call(method,args).then(function(data){output.textContent=JSON.stringify(data,null,2);},function(e){output.textContent='Falha: '+e.message;});
-  };}
-  bind('status','diagnostics');
-  bind('save','devices.save',{id:'sim_01',name:'Fermentador de teste',setpoint:18,hysteresis:0.5,mode:'cool'});
-  bind('record','telemetry.record',{id:'sim_01',temperature:18.4});
-  bind('list','devices.list');
-  bind('history','telemetry.history',{id:'sim_01'});
-}());
+(function(){'use strict';var api=window.TermoIOBackend,out=document.getElementById('output');[['status','diagnostics'],['kioskStart','kiosk.start'],['kioskStop','kiosk.stop'],['kioskStatus','kiosk.status']].forEach(function(x){document.getElementById(x[0]).onclick=function(){api.call(x[1]).then(function(v){out.textContent=JSON.stringify(v,null,2);},function(e){out.textContent=e.message;});};});}());
