@@ -1,4 +1,9 @@
 # Changelog
+## 0.5.0-alpha (bancada)
+- Núcleo térmico autônomo, NVS, offset de calibração, proteção compressor e watchdog.
+- Demanda indicada por LED, sem relé; configuração USB e BLE somente leitura v2.
+- Testes C++ e Kotlin adicionados; compilação/homologação pendentes.
+
 ## 0.4.0-alpha (em desenvolvimento)
 - Monitor BLE somente leitura e firmware ESP32/DS18B20 sem Wi-Fi.
 - Tela de diagnóstico BLE separada; permissão, descoberta, conexão e expiração de leitura.

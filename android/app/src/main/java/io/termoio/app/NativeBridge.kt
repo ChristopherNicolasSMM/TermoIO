@@ -72,7 +72,7 @@ internal class NativeBridge(private val db: LocalDatabase, private val ble: BleM
             require(BridgeContract.validId(requestId))
             val args = request.optJSONObject("args") ?: JSONObject()
             val result: Any = when (request.getString("method")) {
-                "diagnostics" -> JSONObject().put("version","0.4.0-alpha").put("mode","simulation").put("databaseSchema",1)
+                "diagnostics" -> JSONObject().put("version","0.5.0-alpha").put("mode","simulation").put("databaseSchema",1)
                 "devices.list" -> db.devices()
                 "devices.save" -> {
                     val id = args.getString("id")

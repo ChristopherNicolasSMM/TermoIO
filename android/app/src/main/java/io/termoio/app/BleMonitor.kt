@@ -153,6 +153,12 @@ internal class BleMonitor(private val context: Context) {
         return JSONObject().put("state",state).put("fresh",fresh)
             .put("temperature",if (fresh) reading?.temperature ?: JSONObject.NULL else JSONObject.NULL)
             .put("sequence",if (fresh) reading?.sequence ?: JSONObject.NULL else JSONObject.NULL)
+            .put("raw",if(fresh) reading?.raw ?: JSONObject.NULL else JSONObject.NULL)
+            .put("offset",if(fresh) reading?.offset ?: JSONObject.NULL else JSONObject.NULL)
+            .put("target",if(fresh) reading?.target ?: JSONObject.NULL else JSONObject.NULL)
+            .put("demand",if(fresh) reading?.demand ?: JSONObject.NULL else JSONObject.NULL)
+            .put("fault",if(fresh) reading?.fault ?: JSONObject.NULL else JSONObject.NULL)
+            .put("waiting",if(fresh) reading?.waiting ?: JSONObject.NULL else JSONObject.NULL)
             .put("authenticated",false)
     }
 

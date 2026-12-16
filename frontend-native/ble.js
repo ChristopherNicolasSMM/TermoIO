@@ -20,6 +20,8 @@
     call('ble.status').then(function(s){
       document.getElementById('temperature').textContent=s.fresh&&s.temperature!==null?s.temperature.toFixed(2)+' °C':'--.- °C';
       document.getElementById('status').textContent=s.state+(s.fresh&&s.temperature===null?' / sensor inválido':'')+' / não autenticado';
+      document.getElementById('calibration').textContent=s.fresh&&s.offset!==null?
+        'Bruta: '+(s.raw===null?'--':s.raw.toFixed(2))+' °C | Correção: '+s.offset.toFixed(2)+' °C | Alvo: '+s.target.toFixed(2)+' °C | '+(s.fault?'Proteção ativa':s.waiting?'Atraso compressor':s.demand?'Demanda LED ligada':'Demanda LED desligada'):'Calibração: indisponível';
       if(scanning){if(s.state!=='scanning')scanning=false;return call('ble.devices').then(renderDevices);}
     }).catch(function(){document.getElementById('temperature').textContent='--.- °C';}).then(function(){busy=false;});
   },1000);
