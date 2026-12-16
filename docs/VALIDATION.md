@@ -36,3 +36,6 @@ Implementados núcleo térmico independente, calibração persistente por USB, L
 
 ## v0.5.1-alpha
 Implementação experimental de configuração BLE protegida por MITM, provisionamento PIN pela USB, pacote binário e ACK, formulário de calibração móvel e testes C++ de decodificação. Compilação, autenticação efetiva, persistência e testes físicos pendentes. GPIO de relé segue bloqueado. Não declarar etapa 5 homologada.
+
+## Revisão de documentação — 16/12/2026
+README e manuais revisados contra a árvore v0.5.1. Referências de apresentação: CardForge_v2, DeviceMQTT e Tesseract-Device-Bridge (READMEs consultados). Captura local do frontend bloqueada pelo navegador (ERR_BLOCKED_BY_ADMINISTRATOR), sem PNGs produzidos; workflow termoio-docs e script adicionados, execução pendente. Não altera o estado de validação do firmware/APK. Nenhum resultado de testes físicos adicional recebido.

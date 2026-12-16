@@ -1,4 +1,9 @@
 # Changelog
+## Documentação — 16/12/2026
+- README visual, identidade SVG, central de documentação, diagramas C4/ER, manual, FAQ e backlog.
+- Workflow de capturas reais do frontend; execução e publicação pendentes.
+- Sem alteração de código operacional ou versão do APK/firmware.
+
 ## 0.5.1-alpha (bancada)
 - Configuração móvel BLE experimental com PIN individual, permissões MITM, ACK de persistência e calibração por referência.
 - Testes de pacote e documentação. Relé real bloqueado; homologação pendente.

@@ -59,3 +59,21 @@ workflows:
       - firmware/.pio/build/esp32dev/*.bin
       - firmware-SHA256SUMS.txt
       - thermal-test-report.txt
+
+  termoio-docs:
+    name: TermoIO - capturas reais da interface
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    scripts:
+      - name: Preparar interface e Chromium
+        script: |
+          set -eu
+          bash tools/prepare-frontend.sh
+          npm install --prefix .docs-tools --no-save playwright@1.51.1
+          .docs-tools/node_modules/.bin/playwright install chromium
+      - name: Capturar telas reais
+        script: node tools/capture-screenshots.cjs
+    artifacts:
+      - docs/screenshots/*.png
+      - docs/screenshots/capture-manifest.json
+      - docs/screenshots/gallery.md

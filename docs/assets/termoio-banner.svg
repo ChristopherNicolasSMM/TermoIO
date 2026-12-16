@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="260" viewBox="0 0 1100 260">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101b22"/><stop offset="1" stop-color="#1b303b"/></linearGradient><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#92bcb9" stroke-opacity=".07"/></pattern></defs>
+<rect width="1100" height="260" rx="24" fill="url(#bg)"/><rect width="1100" height="260" rx="24" fill="url(#grid)"/>
+<rect x="46" y="55" width="146" height="146" rx="30" fill="#132b32" stroke="#68dfc7" stroke-width="2"/>
+<path d="M105 143V93a14 14 0 0 1 28 0v50a28 28 0 1 1-28 0Z M119 111V162" fill="none" stroke="#68dfc7" stroke-width="8" stroke-linecap="round"/><circle cx="119" cy="163" r="11" fill="#68dfc7"/>
+<text x="230" y="110" fill="#eef8fa" font-family="Arial,sans-serif" font-size="74" font-weight="700">Termo<tspan fill="#68dfc7">IO</tspan></text>
+<text x="234" y="153" fill="#bad2d8" font-family="Arial,sans-serif" font-size="24">SMART TEMPERATURE CONTROLLER</text>
+<text x="234" y="193" fill="#68dfc7" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">ESP32  /  BLUETOOTH LE  /  ANDROID</text>
+<path d="M790 175h35l15-48 22 80 21-107 24 75h108" fill="none" stroke="#68dfc7" stroke-width="3" opacity=".55" stroke-linejoin="round"/>
+<text x="1015" y="58" text-anchor="end" fill="#a8bbc4" font-family="Arial,sans-serif" font-size="14">OFFLINE FIRST</text>
+</svg>

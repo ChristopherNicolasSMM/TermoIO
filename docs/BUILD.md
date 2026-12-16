@@ -1,8 +1,20 @@
-# Compilação remota
-Codemagic: conta pessoal, macOS M2, main, workflow termoio-android, execução manual. Verificar franquia e manter cobrança adicional desabilitada.
-O projeto fixa AGP 8.7.3, Gradle 8.9, Kotlin 2.0.21, JDK 17, compileSdk 35, minSdk 26 e targetSdk 34 (protótipo fora da Play Store). Gradle é baixado e verificado com checksum oficial. Sem Android Studio.
-Pré-requisito: frontend/ com os quatro arquivos ou TermoIO_frontend_v0.1.0.zip na raiz. O script prepara os assets automaticamente.
-Pipeline: preparar assets e SDK, testes JUnit, Lint, assembleDebug, SHA-256. APK debug não é release produtiva.
+# Compilação e artefatos
 
-## SDK no macOS M2
-O script tools/prepare-android-sdk.sh reutiliza SDK 35 e Build Tools 34.0.0 quando disponíveis. Caso faltem, localiza sdkmanager em cmdline-tools/latest/bin, versões numeradas ou PATH. Erros são explícitos e interrompem o build. Referência: https://docs.codemagic.io/specs-macos/xcode-26-6/
+## Codemagic
+Conta pessoal, macOS M2, branch main, execução manual. Verificar franquia e cobrança adicional. Sem Android Studio.
+| Workflow | Etapas / artefatos |
+|---|---|
+| termoio-android | Preparação ZIP, regressão JS, SDK, JUnit, lint, assembleDebug, APK e SHA256SUMS.txt |
+| termoio-firmware | Testes C++ de controle/pacote, PlatformIO, binários e firmware-SHA256SUMS.txt |
+| termoio-docs | Preparação frontend, Playwright/Chromium, PNGs e relatório de capturas |
+
+Android: AGP 8.7.3, Gradle 8.9, Kotlin 2.0.21, JDK 17, compileSdk 35, minSdk 26, targetSdk 34. Gradle baixado com checksum oficial. SDK Manager localizado por caminho absoluto, reaproveitando pacotes. Frontend aprovado ZIP com checksum; script inclui recursos nativos.
+
+## Local
+```bash
+bash tools/prepare-frontend.sh
+bash tools/prepare-android-sdk.sh
+bash tools/build-android.sh
+pio run -d firmware
+```
+Requer ferramentas correspondentes instaladas. Para capturas, ver [galeria](screenshots/README.md). APK debug não é release produtiva.

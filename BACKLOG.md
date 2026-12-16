@@ -1,0 +1,25 @@
+# Backlog TermoIO
+
+| Marco | Estado | Gate |
+|---|---|---|
+| 0.1 / 0.2 | Validado pelo usuário | Preservar regressão e interface |
+| 0.3 | Implementado parcialmente | Compilar, testar SQLite, sincronização e arquivos |
+| 0.4 | Implementado | Build ESP32/Android e BLE físico |
+| 0.5 / 0.5.1 | Bancada experimental | Testes C++, NVS, 24h offline, segurança BLE e watchdog |
+| 0.6 | Planejado | Serviço foreground, reconexão, histórico físico, separação sim/real |
+| 0.7 | Planejado | Device Owner/Lock Task, saída PIN, boot |
+| 0.8 | Planejado | Brewfather HTTPS, intervalo mínimo e falhas |
+| 0.9 | Planejado | Portal HTTP Android autenticado e opcional |
+| 0.10 | Planejado | OLED SSD1309 e teclas opcionais |
+| 1.0 | Planejado | Homologação física e release |
+
+## Prioridade antes de carga real
+- [ ] Builds atuais, relatórios e teste físico do sensor/LED.
+- [ ] ACK com ID único/nonce, tratamento de fila cheia, revogação de vínculo e verificação de autenticação; avaliar notificações e PIN.
+- [ ] Validar limites, calibração, tempo de compressor, watchdog, reboot e falha de sensor.
+- [ ] Projetar driver de relé e estado seguro independente de software; dimensionar proteções e validar com profissional habilitado.
+- [ ] Ensaiar 24 h sem telefone e recuperação da configuração.
+- [ ] Histórico físico offline e reconciliação temporal.
+- [ ] Room ou decisão documentada de manter SQLite; migração sem perda.
+- [ ] Persistência física, backup/restore nativo, dashboard real.
+- [ ] Capturas reais do frontend no README: gerar e publicar PNGs, depois atualizar em cada alteração visual.
