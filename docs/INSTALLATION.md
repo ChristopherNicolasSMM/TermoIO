@@ -13,4 +13,4 @@
 APK debug pode ser assinado por chaves diferentes entre builds. Se o Android recusar atualização, não desinstale sem preservar os dados; a exportação/importação nativa ainda não está homologada. Não faça reset de fábrica nem provisionamento Device Owner nesta fase.
 
 ## Permissões
-Android 8–11: localização para descoberta BLE (e, conforme aparelho, serviço de localização ativo). Android 12+: dispositivos próximos. Ativar Bluetooth manualmente. Sem permissão INTERNET no APK atual.
+Android 8–11: permissões de localização aproximada e precisa para descoberta BLE (e, conforme aparelho, serviço de localização ativo). Android 12+: dispositivos próximos. Ativar Bluetooth manualmente. Sem permissão INTERNET no APK atual.

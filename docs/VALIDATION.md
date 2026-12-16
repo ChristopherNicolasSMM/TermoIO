@@ -39,3 +39,6 @@ Implementação experimental de configuração BLE protegida por MITM, provision
 
 ## Revisão de documentação — 16/12/2026
 README e manuais revisados contra a árvore v0.5.1. Referências de apresentação: CardForge_v2, DeviceMQTT e Tesseract-Device-Bridge (READMEs consultados). Captura local do frontend bloqueada pelo navegador (ERR_BLOCKED_BY_ADMINISTRATOR), sem PNGs produzidos; workflow termoio-docs e script adicionados, execução pendente. Não altera o estado de validação do firmware/APK. Nenhum resultado de testes físicos adicional recebido.
+
+## Build Android v0.5.1 — log recebido em 16/12/2026
+Gradle 8.9 verificado, compileDebugKotlin, testDebugUnitTest e assembleDebug concluídos. lintDebug falhou: CoarseFineLocation em AndroidManifest.xml (1 erro, 4 avisos). Aviso de SDK XML e tentativa inicial do daemon Kotlin não impediram as etapas seguintes. Build geral falhou; publicação APK não confirmada. Correção: declarar ACCESS_COARSE_LOCATION com maxSdkVersion 30 e solicitar ambas as permissões legadas; Android 12+ permanece com BLUETOOTH_SCAN/CONNECT. Lint continua abortOnError=true. Recompilação pendente; quatro avisos não detalhados no log. Identificador/commit da build não constam no arquivo recebido.

@@ -1,4 +1,7 @@
 # Changelog
+## Correção Android — 16/12/2026
+- Corrigido CoarseFineLocation do Lint: declaração e solicitação de localização aproximada e precisa somente no Android 8–11. Sem alteração de versão ou firmware; nova build pendente.
+
 ## Documentação — 16/12/2026
 - README visual, identidade SVG, central de documentação, diagramas C4/ER, manual, FAQ e backlog.
 - Workflow de capturas reais do frontend; execução e publicação pendentes.
