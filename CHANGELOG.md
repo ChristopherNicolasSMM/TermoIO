@@ -1,4 +1,8 @@
 # Changelog
+## 0.7.2-alpha
+- Configuração BLE com identificador de transação e característica de escrita separada.
+- Manual de distribuição e homologação de bancada. Builds pendentes.
+
 ## 0.7.1-alpha
 - Revisão de reconexão, timeout GATT, monitoramento e releitura de parâmetros.
 - Manuais harmonizados com entrada real e serviço contínuo. Build pendente.

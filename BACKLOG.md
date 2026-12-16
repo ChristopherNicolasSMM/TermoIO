@@ -29,3 +29,5 @@
 - [ ] Rede IP permanece fase 0.8/0.9; não habilitar servidor sem autenticação.
 
 - [ ] Homologar releitura pós-ACK e timeout de telemetria 0.7.1; nonce continua pendente.
+
+- [ ] Homologar novo ACK de 32 bits e escrita 0005; fila cheia, colisão, revogação de vínculo e testes físicos pendentes.

@@ -7,3 +7,6 @@ Serviço existente; configuração dca10003-4e70-4a22-9000-7465726d6f69 (read/wr
 4. Ler novamente, desconectar celular, verificar leitura corrigida e LED; reiniciar ESP32 e verificar NVS.
 5. Tentar escrita sem pareamento, PIN errado, limites inválidos, perda de conexão no meio da gravação.
 6. Testar retorno após timeout sem repetir alteração automaticamente.
+
+## Revisão 0.7.2 (substitui escrita legada)
+Configuração 0003 permanece leitura protegida de 16 bytes. Nova característica dca10005-4e70-4a22-9000-7465726d6f69 aceita escrita MITM de 20 bytes: configuração de 16 bytes + identificador aleatório de 4 bytes. Resultado 0004 retorna 5 bytes: status e identificador. Android exige ACK correspondente e releitura. Firmware anterior somente leitura no novo APK. Fila cheia resulta em timeout, nunca sucesso presumido; não reenviar automaticamente. Identificador é correlação, não autenticação criptográfica independente. Testes físicos pendentes.

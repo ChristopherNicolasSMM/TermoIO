@@ -44,6 +44,8 @@ internal class BleMonitor(private val context: Context) {
     private val service = UUID.fromString(BleProtocol.SERVICE)
     private val characteristic = UUID.fromString(BleProtocol.TELEMETRY)
     private val configUuid=UUID.fromString(ConfigPacket.CONFIG)
+    private val writeUuid=UUID.fromString(ConfigPacket.WRITE)
+    private var pendingNonce:ByteArray?=null
     private val resultUuid=UUID.fromString(ConfigPacket.RESULT)
     private var operation="idle"
     private var configSnapshot:JSONObject?=null
@@ -153,8 +155,8 @@ internal class BleMonitor(private val context: Context) {
         }
         override fun onCharacteristicWrite(g:BluetoothGatt,c:BluetoothGattCharacteristic,status:Int){
             handler.post {
-                if(gatt!==g||c.uuid!=configUuid||operation!="write")return@post
-                if(status!=BluetoothGatt.GATT_SUCCESS){operation="idle";configResult="unknown";pendingConfig=null;return@post}
+                if(gatt!==g||c.uuid!=writeUuid||operation!="write")return@post
+                if(status!=BluetoothGatt.GATT_SUCCESS){operation="idle";configResult="unknown";pendingConfig=null;pendingNonce=null;return@post}
                 operation="ack"
                 handler.postDelayed({if(gatt===g&&operation=="ack")readAck(g)},500)
                 timeout(g,"ack")
@@ -227,12 +229,13 @@ internal class BleMonitor(private val context: Context) {
     fun saveConfig(args:JSONObject){
         val g=gatt?:error("Sem conexão")
         check(state=="subscribed"&&operation=="idle"&&g.device.bondState==BluetoothDevice.BOND_BONDED)
-        val c=g.getService(service)?.getCharacteristic(configUuid)?:error("Firmware sem configuração")
+        val c=g.getService(service)?.getCharacteristic(writeUuid)?:error("Atualize firmware para escrita transacional")
         val packet=ConfigPacket.encode(args)
         check(configSnapshot!=null) {"Leia a configuração primeiro"}
-        pendingConfig=packet;configResult="pending";operation="write"
+        val nonce=ByteArray(4).also{java.security.SecureRandom().nextBytes(it)}
+        pendingNonce=nonce;pendingConfig=packet;configResult="pending";operation="write"
         @Suppress("DEPRECATION")
-        c.value=packet
+        c.value=packet+nonce
         @Suppress("DEPRECATION")
         if(!g.writeCharacteristic(c)){operation="idle";pendingConfig=null;configResult="unknown";error("Escrita não iniciada")}
         timeout(g,"write")
@@ -258,13 +261,13 @@ internal class BleMonitor(private val context: Context) {
             } else if(uuid==configUuid&&operation=="verify"){
                 val wanted=pendingConfig
                 configSnapshot=try{ConfigPacket.decode(data)}catch(_:Exception){null}
-                // Não prometer confirmação transacional com protocolo legado.
+                // Confirmação requer ACK correspondente e releitura do estado.
                 configResult=if(wanted!=null&&data.contentEquals(wanted))"verified_state" else "unknown"
                 pendingConfig=null;operation="idle"
             } else if(uuid==resultUuid&&operation=="ack"){
                 val wanted=pendingConfig
-                if(wanted!=null&&data.size==17&&data.copyOfRange(1,17).contentEquals(wanted)){
-                    // ACK legado não possui nonce: reler estado efetivo antes de informar sucesso.
+                if(wanted!=null&&data.size==5&&pendingNonce?.contentEquals(data.copyOfRange(1,5))==true){
+                    // ACK da transação atual: reler estado efetivo antes de informar sucesso.
                     if(data[0].toInt()!=1){configResult="rejected";pendingConfig=null;operation="idle";return@post}
                     val c=g.getService(service)?.getCharacteristic(configUuid)
                     operation="verify"

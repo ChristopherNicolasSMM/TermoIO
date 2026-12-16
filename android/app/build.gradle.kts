@@ -10,8 +10,8 @@ android {
         minSdk = 26
         // API 34 para o protótipo de distribuição direta; revisar antes da publicação.
         targetSdk = 34
-        versionCode = 9
-        versionName = "0.7.1-alpha"
+        versionCode = 10
+        versionName = "0.7.2-alpha"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -23,6 +23,7 @@ constexpr int BENCH_LED=2;
 constexpr char SERVICE[]="dca10001-4e70-4a22-9000-7465726d6f69";
 constexpr char TELEMETRY[]="dca10002-4e70-4a22-9000-7465726d6f69";
 constexpr char CONFIG_UUID[]="dca10003-4e70-4a22-9000-7465726d6f69";
+constexpr char WRITE_UUID[]="dca10005-4e70-4a22-9000-7465726d6f69";
 constexpr char RESULT_UUID[]="dca10004-4e70-4a22-9000-7465726d6f69";
 OneWire bus(SENSOR_PIN);
 DallasTemperature sensor(&bus);
@@ -33,7 +34,7 @@ BLECharacteristic* telemetry=nullptr;
 BLECharacteristic* configChar=nullptr;
 BLECharacteristic* resultChar=nullptr;
 QueueHandle_t configQueue=nullptr;
-struct ConfigRequest { uint8_t bytes[16]; };
+struct ConfigRequest { uint8_t bytes[20]; };
 bool remoteReady=false;
 uint32_t passkey=0;
 void publishConfig();
@@ -141,9 +142,9 @@ void processRemote(){
     ConfigRequest r{};
     if(!configQueue||xQueueReceive(configQueue,&r,0)!=pdTRUE)return;
     Config next;
-    const bool ok=decodeConfig(r.bytes,sizeof(r.bytes),next)&&applyConfig(next);
-    // O ACK contém o pedido completo para correlação; sucesso somente após NVS.
-    uint8_t ack[17]={uint8_t(ok?1:0)};memcpy(ack+1,r.bytes,16);
+    const bool ok=decodeConfig(r.bytes,16,next)&&applyConfig(next);
+    // ACK correlacionado ao identificador aleatório da transação; somente após NVS.
+    uint8_t ack[5]={uint8_t(ok?1:0)};memcpy(ack+1,r.bytes+16,4);
     resultChar->setValue(ack,sizeof(ack));
     resultChar->notify();
 }
@@ -182,15 +183,17 @@ void setup() {
     telemetry->addDescriptor(new BLE2902());
     uint8_t initial[12]={2,0};telemetry->setValue(initial,sizeof(initial));
     if(remoteReady){
-        configChar=svc->createCharacteristic(CONFIG_UUID,BLECharacteristic::PROPERTY_READ|BLECharacteristic::PROPERTY_WRITE);
-        configChar->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM|ESP_GATT_PERM_WRITE_ENC_MITM);
-        configChar->setCallbacks(new ConfigCallbacks());
+        configChar=svc->createCharacteristic(CONFIG_UUID,BLECharacteristic::PROPERTY_READ);
+        configChar->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM);
+        auto* writeChar=svc->createCharacteristic(WRITE_UUID,BLECharacteristic::PROPERTY_WRITE);
+        writeChar->setAccessPermissions(ESP_GATT_PERM_WRITE_ENC_MITM);
+        writeChar->setCallbacks(new ConfigCallbacks());
         resultChar=svc->createCharacteristic(RESULT_UUID,BLECharacteristic::PROPERTY_READ|BLECharacteristic::PROPERTY_NOTIFY);
         resultChar->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM);
         auto* d=new BLE2902();
         d->setAccessPermissions(ESP_GATT_PERM_READ_ENC_MITM|ESP_GATT_PERM_WRITE_ENC_MITM);
         resultChar->addDescriptor(d);
-        uint8_t initialAck[17]={0};resultChar->setValue(initialAck,sizeof(initialAck));publishConfig();
+        uint8_t initialAck[5]={0};resultChar->setValue(initialAck,sizeof(initialAck));publishConfig();
     }
     svc->start();auto* adv=BLEDevice::getAdvertising();adv->addServiceUUID(SERVICE);adv->setScanResponse(true);BLEDevice::startAdvertising();
 }

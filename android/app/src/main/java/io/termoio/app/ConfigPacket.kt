@@ -6,6 +6,7 @@ import kotlin.math.roundToInt
 /** Mesma representação little-endian do firmware; validação final pertence ao ESP32. */
 internal object ConfigPacket {
     const val CONFIG = "dca10003-4e70-4a22-9000-7465726d6f69"
+    const val WRITE = "dca10005-4e70-4a22-9000-7465726d6f69"
     const val RESULT = "dca10004-4e70-4a22-9000-7465726d6f69"
     fun encode(a:JSONObject):ByteArray {
         val mode=a.getInt("mode"); require(mode in 0..2)

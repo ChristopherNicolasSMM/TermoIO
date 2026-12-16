@@ -48,3 +48,6 @@ Implementados painel real inicial sem dados semeados, estilo compartilhado, diag
 
 ## 0.7.1-alpha — revisão de bancada
 Revisão estática: timeout de telemetria, token de timeout por operação GATT, releitura de configuração após ACK legado, indicador de serviço, solicitação de notificações, correção de manuais. Não há execução de build ou teste físico desta revisão. Nonce, fila cheia, PIN quiosque, boot e relé permanecem bloqueadores. A releitura confirma somente estado correspondente.
+
+## 0.7.2-alpha
+Revisão estática: característica de escrita separada, ACK com identificador aleatório de 32 bits e releitura. Firmware anterior permanece legível. Build e ensaio físico pendentes. Fila cheia ainda resulta em timeout. Não há autorização de carga.
