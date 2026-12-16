@@ -27,3 +27,5 @@
 - [ ] PIN de saída, recuperação de quiosque, launcher e boot.
 - [ ] Testar serviço foreground Android 8–15, permissão notificações, reconexão e histórico.
 - [ ] Rede IP permanece fase 0.8/0.9; não habilitar servidor sem autenticação.
+
+- [ ] Homologar releitura pós-ACK e timeout de telemetria 0.7.1; nonce continua pendente.

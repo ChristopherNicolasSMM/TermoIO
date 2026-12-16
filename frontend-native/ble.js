@@ -14,10 +14,10 @@
   document.getElementById('permission').onclick=function(){call('ble.permissions').catch(function(){});};
   document.getElementById('scan').onclick=function(){out.textContent='';call('ble.scan').then(function(){scanning=true;}).catch(function(){});};
   document.getElementById('disconnect').onclick=function(){scanning=false;call('ble.disconnect').catch(function(){});};
-  var snapshot=null,lastRaw=null,lastConfig=null,loaded=false;
+  var snapshot=null,lastRaw=null,lastConfig=null,loaded=false,readingConfig=false;
   function el(id){return document.getElementById(id);}
   el('pair').onclick=function(){call('ble.pair').catch(function(){});};
-  el('readConfig').onclick=function(){loaded=false;lastConfig=null;call('ble.config.read').catch(function(){});};
+  el('readConfig').onclick=function(){loaded=false;lastConfig=null;readingConfig=true;call('ble.config.read').catch(function(){readingConfig=false;});};
   el('calculate').onclick=function(){
     if(lastRaw===null||el('reference').value===''){out.textContent='Leitura bruta atual e referência necessárias';return;}
     var correction=Math.round((Number(el('reference').value)-lastRaw)*100)/100;
@@ -31,6 +31,7 @@
     ['mode','target','hysteresis','offset','low','high','delay'].forEach(function(k){a[k]=Number(el(k).value);});
     el('saveConfig').disabled=true;call('ble.config.save',a).catch(function(){});
   };
+  el('restore').onclick=function(){call('ble.restore').catch(function(){});};
   el('startMonitor').onclick=function(){call('ble.monitor.start').then(function(){out.textContent='Serviço solicitado; confira notificação Android.';}).catch(function(){});};
   el('stopMonitor').onclick=function(){call('ble.monitor.stop').catch(function(){});};
   setInterval(function(){
@@ -45,13 +46,15 @@
       if(!s.fresh)el('temperature').textContent='--.- °C';
       snapshot=s.config;
       if(!snapshot){loaded=false;lastConfig=null;}
-      if(snapshot&&JSON.stringify(snapshot)!==lastConfig){
+      if(readingConfig&&s.operation==='idle')readingConfig=false;
+      if(snapshot&&!readingConfig&&JSON.stringify(snapshot)!==lastConfig){
         lastConfig=JSON.stringify(snapshot);
         ['mode','target','hysteresis','offset','low','high','delay'].forEach(function(k){el(k).value=snapshot[k];});
         el('enabled').checked=snapshot.enabled;el('resume').checked=snapshot.resume;loaded=true;
       }
-      el('saveConfig').disabled=!loaded||!s.bonded||s.state!=='subscribed'||s.operation!=='idle';
-      el('configStatus').textContent='Configuração: '+s.configResult+' / '+s.operation;
+      el('saveConfig').disabled=!loaded||readingConfig||!s.bonded||s.state!=='subscribed'||s.operation!=='idle';
+      el('configStatus').textContent='Configuração: '+(s.configResult==='verified_state'?'Estado relido e correspondente':s.configResult)+' / '+s.operation;
+      el('startMonitor').disabled=!!s.continuous;el('stopMonitor').disabled=!s.continuous;
       if(scanning){if(s.state!=='scanning')scanning=false;return call('ble.devices').then(renderDevices);}
     }).catch(function(){document.getElementById('temperature').textContent='--.- °C';}).then(function(){busy=false;});
   },1000);

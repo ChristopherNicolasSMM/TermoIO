@@ -1,4 +1,4 @@
-# Arquitetura TermoIO v0.5.1-alpha
+# Arquitetura TermoIO v0.7.1-alpha
 
 ## Princípio
 ESP32 é a autoridade sobre o controle térmico. Android não executa o controle físico. Wi-Fi não é inicializado no ESP32; internet, Brewfather e portal são futuras funções Android. O simulador permanece independente do monitor físico.
@@ -103,7 +103,7 @@ erDiagram
       text value
     }
 ```
-A persistência atualmente serve ao diagnóstico virtual. Leituras físicas ainda não são registradas automaticamente. O dashboard original usa localStorage; Room está no backlog.
+O serviço Android registra leituras físicas válidas em devices/telemetry, separadas por source. A consulta física não exige registro device_configs; cadastro físico completo permanece pendente. O dashboard original usa localStorage; Room está no backlog.
 
 ## Casos de uso e manutenção
 | Caso | Estado / referência |
@@ -113,7 +113,10 @@ A persistência atualmente serve ao diagnóstico virtual. Leituras físicas aind
 | UC03 — calibrar e persistir | [Controle](THERMAL_CONTROL.md), [BLE](BLE_CONFIG.md) |
 | UC04 — operar sem celular | Núcleo implementado; ensaio 24 h pendente |
 | UC05 — recuperar após falta de energia | NVS e retomada; teste físico pendente |
-| UC06 — serviço contínuo e reconexão | Planejado |
+| UC06 — serviço contínuo e reconexão | Implementado experimentalmente |
 | UC07 — controlar carga real | Bloqueado até gate de segurança |
 
 Nenhum componente depende de Tesseract. A integração futura é uma decisão separada.
+
+## Serviço contínuo e painel dedicado
+Ver [CONTINUOUS_MONITOR.md](CONTINUOUS_MONITOR.md) e [KIOSK.md](KIOSK.md). Activity e foreground service compartilham conexão no processo. Releitura após ACK legado confirma correspondência de estado, não identidade de transação.

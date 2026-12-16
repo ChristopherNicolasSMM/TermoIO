@@ -11,7 +11,7 @@ import androidx.webkit.WebViewAssetLoader
 import java.io.ByteArrayInputStream
 
 /**
- * Hospeda exclusivamente o simulador aprovado.
+ * Hospeda a interface física; simulador somente por navegação explícita.
  * Não executa controle de hardware. A bridge local é restrita à origem e frame principal.
  * O controle real permanece reservado ao firmware.
  */
@@ -54,7 +54,11 @@ class MainActivity : Activity() {
         ble = RuntimeMonitor.get(this)
         nativeBridge = NativeBridge(LocalDatabase(applicationContext), ble, { start ->
             val intent=android.content.Intent(this,MonitorService::class.java)
-            if(start)startForegroundService(intent) else stopService(intent)
+            if(start){
+                if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),43)
+                startForegroundService(intent)
+            } else stopService(intent)
         }, { request -> kiosk(request) }) {
             requestPermissions(ble.permissions(), 42)
         }
@@ -89,6 +93,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         // Destruir a instância evita reter a Activity após mudanças de configuração.
+        if(isFinishing&&!ble.isContinuous())ble.disconnect()
         nativeBridge.close()
         webView.stopLoading()
         (webView.parent as? android.view.ViewGroup)?.removeView(webView)

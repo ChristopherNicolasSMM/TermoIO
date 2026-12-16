@@ -8,7 +8,7 @@ import android.os.IBinder
 /** Serviço iniciado por ação explícita enquanto a Activity está visível.
  * A conexão pertence ao processo, não à WebView. Não iniciar silenciosamente no boot.
  */
-internal class MonitorService:Service(){
+class MonitorService:Service(){
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int{
         val manager=getSystemService(NotificationManager::class.java)
@@ -18,10 +18,12 @@ internal class MonitorService:Service(){
             .setContentTitle("TermoIO").setContentText("Monitoramento Bluetooth ativo; controle permanece no ESP32.")
             .setContentIntent(open).setOngoing(true).build()
         startForeground(61,note)
+        RuntimeMonitor.get(this).setContinuous(true)
         RuntimeMonitor.get(this).restore()
         return START_NOT_STICKY
     }
     override fun onDestroy(){
+        RuntimeMonitor.get(this).setContinuous(false)
         RuntimeMonitor.get(this).disconnect()
         super.onDestroy()
     }

@@ -1,4 +1,8 @@
 # Changelog
+## 0.7.1-alpha
+- Revisão de reconexão, timeout GATT, monitoramento e releitura de parâmetros.
+- Manuais harmonizados com entrada real e serviço contínuo. Build pendente.
+
 ## 0.7.0-alpha (candidata de bancada)
 - Interface real inicial, navegação unificada, histórico físico e diagnóstico sem seeds.
 - v0.6: serviço foreground, reconexão e amostragem SQLite.

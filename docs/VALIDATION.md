@@ -45,3 +45,6 @@ Gradle 8.9 verificado, compileDebugKotlin, testDebugUnitTest e assembleDebug con
 
 ## Candidata integrada v0.7.0-alpha
 Implementados painel real inicial sem dados semeados, estilo compartilhado, diagnóstico sem inserção virtual, serviço foreground, reconexão, histórico físico e Lock Task/fixação de tela experimentais. Sem compilação ou homologação desta revisão. Gates: [manual](USER_VALIDATION.md). Sem relé, PIN de saída próprio, boot automático ou rede IP. O simulador permanece acessível explicitamente. Versões anteriores não são reclassificadas como aprovadas.
+
+## 0.7.1-alpha — revisão de bancada
+Revisão estática: timeout de telemetria, token de timeout por operação GATT, releitura de configuração após ACK legado, indicador de serviço, solicitação de notificações, correção de manuais. Não há execução de build ou teste físico desta revisão. Nonce, fila cheia, PIN quiosque, boot e relé permanecem bloqueadores. A releitura confirma somente estado correspondente.

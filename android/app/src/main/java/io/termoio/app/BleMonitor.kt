@@ -16,9 +16,9 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * Cliente GATT de homologação: somente leitura e notificações.
+ * Cliente GATT de bancada: telemetria e configuração protegida.
  * Todas as transições ocorrem na thread principal; callbacks antigos são descartados.
- * Sem conexão em segundo plano, pareamento autenticado ou reconexão automática nesta fase.
+ * O serviço foreground é responsável pela continuidade fora da Activity.
  */
 @SuppressLint("MissingPermission")
 internal class BleMonitor(private val context: Context) {
@@ -27,6 +27,10 @@ internal class BleMonitor(private val context: Context) {
     private var generation=0
     private var attempts=0
     private var lastRecord=0L
+    private var operationGeneration=0
+    private var continuous=false
+    private var subscribedAt=0L
+    private var lastFailure:String?=null
     private val historyWorker=java.util.concurrent.Executors.newSingleThreadExecutor()
     private val historyDb=LocalDatabase(context)
     private val handler = Handler(Looper.getMainLooper())
@@ -95,7 +99,7 @@ internal class BleMonitor(private val context: Context) {
         disconnect()
         desired=address
         prefs.edit().putString("address",address).apply()
-        open(device)
+        try{open(device)}catch(e:Exception){fail("connect_error");throw e}
     }
 
     private fun open(device:BluetoothDevice){
@@ -159,7 +163,7 @@ internal class BleMonitor(private val context: Context) {
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
             handler.post {
                 if (gatt !== g || descriptor.uuid != cccd) return@post
-                if (status == BluetoothGatt.GATT_SUCCESS) { state = "subscribed"; attempts=0 } else fail("subscription_error")
+                if (status == BluetoothGatt.GATT_SUCCESS) { state = "subscribed"; attempts=0; subscribedAt=SystemClock.elapsedRealtime(); watchLink(g) } else fail("subscription_error")
             }
         }
 
@@ -175,6 +179,18 @@ internal class BleMonitor(private val context: Context) {
         }
     }
 
+    // Uma conexão silenciosa também é falha, mesmo sem callback de desconexão.
+    private fun watchLink(g:BluetoothGatt){
+        handler.postDelayed({
+            if(gatt===g&&state=="subscribed"){
+                val base=if(receivedAt!=0L)receivedAt else subscribedAt
+                if(SystemClock.elapsedRealtime()-base>15000)fail("telemetry_timeout")
+                else watchLink(g)
+            }
+        },5000)
+    }
+    fun setContinuous(value:Boolean){continuous=value}
+    fun isContinuous()=continuous
     private fun accept(g: BluetoothGatt, uuid: UUID, data: ByteArray) {
         handler.post {
             if (gatt !== g || uuid != characteristic) return@post
@@ -183,7 +199,7 @@ internal class BleMonitor(private val context: Context) {
             receivedAt = if (decoded == null) 0 else SystemClock.elapsedRealtime()
             val t=decoded?.temperature
             val address=desired
-            if(t!=null&&address!=null&&(lastRecord==0L||receivedAt-lastRecord>=60000)){
+            if(state=="subscribed"&&t!=null&&address!=null&&(lastRecord==0L||receivedAt-lastRecord>=60000)){
                 lastRecord=receivedAt
                 val stamp=System.currentTimeMillis()
                 historyWorker.execute {
@@ -204,7 +220,7 @@ internal class BleMonitor(private val context: Context) {
         check(state=="subscribed"&&operation=="idle")
         check(g.device.bondState==BluetoothDevice.BOND_BONDED)
         val c=g.getService(service)?.getCharacteristic(configUuid)?:error("Firmware sem configuração")
-        operation="read"
+        configSnapshot=null;configResult="reading";operation="read"
         if(!g.readCharacteristic(c)){operation="idle";error("Leitura não iniciada")}
         timeout(g,"read")
     }
@@ -213,6 +229,7 @@ internal class BleMonitor(private val context: Context) {
         check(state=="subscribed"&&operation=="idle"&&g.device.bondState==BluetoothDevice.BOND_BONDED)
         val c=g.getService(service)?.getCharacteristic(configUuid)?:error("Firmware sem configuração")
         val packet=ConfigPacket.encode(args)
+        check(configSnapshot!=null) {"Leia a configuração primeiro"}
         pendingConfig=packet;configResult="pending";operation="write"
         @Suppress("DEPRECATION")
         c.value=packet
@@ -221,7 +238,8 @@ internal class BleMonitor(private val context: Context) {
         timeout(g,"write")
     }
     private fun timeout(g:BluetoothGatt, expected:String){
-        handler.postDelayed({if(gatt===g&&operation==expected){
+        val ticket=++operationGeneration
+        handler.postDelayed({if(gatt===g&&operation==expected&&operationGeneration==ticket){
             configResult="unknown";fail("config_timeout")
         }},10000)
     }
@@ -235,13 +253,23 @@ internal class BleMonitor(private val context: Context) {
             if(status!=BluetoothGatt.GATT_SUCCESS){operation="idle";configResult="unknown";pendingConfig=null;return@post}
             if(uuid==configUuid&&operation=="read"){
                 configSnapshot=try{ConfigPacket.decode(data)}catch(_:Exception){null}
+                configResult=if(configSnapshot!=null)"read" else "unknown"
                 operation="idle"
+            } else if(uuid==configUuid&&operation=="verify"){
+                val wanted=pendingConfig
+                configSnapshot=try{ConfigPacket.decode(data)}catch(_:Exception){null}
+                // Não prometer confirmação transacional com protocolo legado.
+                configResult=if(wanted!=null&&data.contentEquals(wanted))"verified_state" else "unknown"
+                pendingConfig=null;operation="idle"
             } else if(uuid==resultUuid&&operation=="ack"){
                 val wanted=pendingConfig
                 if(wanted!=null&&data.size==17&&data.copyOfRange(1,17).contentEquals(wanted)){
-                    configResult=if(data[0].toInt()==1)"saved" else "rejected"
-                    if(configResult=="saved")configSnapshot=ConfigPacket.decode(wanted)
-                    pendingConfig=null;operation="idle"
+                    // ACK legado não possui nonce: reler estado efetivo antes de informar sucesso.
+                    if(data[0].toInt()!=1){configResult="rejected";pendingConfig=null;operation="idle";return@post}
+                    val c=g.getService(service)?.getCharacteristic(configUuid)
+                    operation="verify"
+                    if(c==null||!g.readCharacteristic(c)){configResult="unknown";pendingConfig=null;operation="idle"}
+                    else timeout(g,"verify")
                 } else {
                     // O ACK pode não estar pronto: leitura posterior, sem reenviar a escrita.
                     handler.postDelayed({if(gatt===g&&operation=="ack")readAck(g)},400)
@@ -262,6 +290,7 @@ internal class BleMonitor(private val context: Context) {
             .put("waiting",if(fresh) reading?.waiting ?: JSONObject.NULL else JSONObject.NULL)
             .put("bonded",try{gatt?.device?.bondState==BluetoothDevice.BOND_BONDED}catch(_:SecurityException){false})
             .put("config",configSnapshot ?: JSONObject.NULL).put("configResult",configResult).put("operation",operation)
+            .put("continuous",continuous).put("lastFailure",lastFailure ?: JSONObject.NULL)
             .put("address",desired ?: JSONObject.NULL)
             .put("remembered",prefs.getString("address",null) ?: JSONObject.NULL)
             .put("authenticated",false)
@@ -287,7 +316,7 @@ internal class BleMonitor(private val context: Context) {
             }
         },wait)
     }
-    private fun fail(reason: String) { closeLink(); state=reason; scheduleRetry() }
+    private fun fail(reason: String) { closeLink(); lastFailure=reason; state=reason; scheduleRetry() }
 
     fun disconnect() {
         desired=null;generation++;attempts=0
@@ -304,7 +333,7 @@ internal class BleMonitor(private val context: Context) {
         stopScan()
         val old = gatt
         gatt = null; reading = null; receivedAt = 0; lastRecord=0; state = "idle"
-        operation="idle";pendingConfig=null;configSnapshot=null;configResult="unknown"
+        operationGeneration++;operation="idle";pendingConfig=null;configSnapshot=null;configResult="unknown"
         try { old?.disconnect() } catch (_: SecurityException) {}
         try { old?.close() } catch (_: SecurityException) {}
     }

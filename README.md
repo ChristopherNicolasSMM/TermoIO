@@ -3,7 +3,7 @@
 </p>
 <p align="center"><strong>Controle no ESP32. Interface no celular. Autonomia sem internet.</strong></p>
 <p align="center">
-  <img alt="Versão 0.7.0 alpha" src="https://img.shields.io/badge/vers%C3%A3o-0.7.0--alpha-0D9488">
+  <img alt="Versão 0.7.1 alpha" src="https://img.shields.io/badge/vers%C3%A3o-0.7.1--alpha-0D9488">
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84">
   <img alt="ESP32" src="https://img.shields.io/badge/ESP32-DevKit-374151">
   <img alt="BLE" src="https://img.shields.io/badge/Bluetooth-BLE-2563EB">
@@ -23,7 +23,7 @@
 
 Um controlador térmico embarcado pensado para fermentadores, câmaras frias, freezers, estufas e processos que precisam manter uma temperatura sem depender da presença de um smartphone. O ESP32 executa a lógica de controle; o Android é a IHM (interface homem-máquina) e, futuramente, o gateway de integrações. Um celular antigo pode se transformar em painel dedicado, sem exigir uma rede Wi-Fi no controlador.
 
-> **Estado da entrega:** v0.7.0-alpha, protótipo de bancada. A v0.2.0 foi compilada e validada pelo usuário. As versões posteriores têm código implementado, mas ainda aguardam evidências de compilação e homologação física. A saída atual sinaliza demanda em LED; GPIO26 e relés não são acionados. Não conectar cargas.
+> **Estado da entrega:** v0.7.1-alpha, protótipo de bancada. A v0.2.0 foi compilada e validada pelo usuário. As versões posteriores têm código implementado, mas ainda aguardam evidências de compilação e homologação física. A saída atual sinaliza demanda em LED; GPIO26 e relés não são acionados. Não conectar cargas.
 
 ## Por que usar
 
@@ -33,7 +33,7 @@ Um controlador térmico embarcado pensado para fermentadores, câmaras frias, fr
 
 ## Tour da interface
 
-O simulador original aprovado contém quatro layouts de painel (Gauge, Industrial Big, Process Trend e Multi Device), três temas, histórico, ajustes e bancada virtual. O monitor BLE e a configuração nativa são telas separadas, adicionadas nas versões posteriores.
+O APK inicia em Dispositivos reais, sem dados fictícios. O simulador opcional original aprovado contém quatro layouts de painel (Gauge, Industrial Big, Process Trend e Multi Device), três temas, histórico, ajustes e bancada virtual. O monitor BLE e a configuração nativa são telas separadas, adicionadas nas versões posteriores.
 
 **Galeria de capturas reais do frontend:** [docs/screenshots](docs/screenshots/README.md). O workflow de documentação gera PNGs diretamente no Chromium, sem desenhar telas artificialmente. Enquanto os arquivos não forem publicados, o catálogo informa a pendência. As capturas de navegador não são provas de instalação Android ou conexão física.
 
