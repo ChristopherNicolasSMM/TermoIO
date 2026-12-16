@@ -18,6 +18,7 @@ import java.io.ByteArrayInputStream
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var nativeBridge: NativeBridge
+    private lateinit var ble: BleMonitor
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +50,10 @@ class MainActivity : Activity() {
                 }
             }
         }
-        nativeBridge = NativeBridge(LocalDatabase(applicationContext))
+        ble = BleMonitor(this)
+        nativeBridge = NativeBridge(LocalDatabase(applicationContext), ble) {
+            requestPermissions(ble.permissions(), 42)
+        }
         nativeBridge.attach(webView)
         setContentView(webView)
         webView.loadUrl(LocalOriginPolicy.HOME)
@@ -57,6 +61,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         // Destruir a instância evita reter a Activity após mudanças de configuração.
+        ble.disconnect()
         nativeBridge.close()
         webView.stopLoading()
         (webView.parent as? android.view.ViewGroup)?.removeView(webView)

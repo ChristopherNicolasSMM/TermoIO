@@ -27,3 +27,6 @@ Usuário declarou a versão validada e autorizou avanço. Não foram fornecidos 
 
 ## v0.3.0-alpha
 Implementados contrato nativo, SQLite, painel separado de diagnóstico e quatro métodos de teste JVM. Compilação, lint, execução dos testes e persistência no aparelho pendentes. Não confundir cadastro de teste com sincronização real do dashboard. BLE e Room ainda pendentes.
+
+## v0.4.0-alpha — 16/12/2026
+Usuário autorizou prosseguir; não declarou resultados individuais da v0.3.0 nem forneceu build. Implementados monitor BLE, firmware de leitura, decodificador e testes JVM. Compilação Android e ESP32, testes JVM, lint e testes físicos pendentes. Não há autorização de operação de relés.

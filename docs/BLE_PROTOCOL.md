@@ -1,0 +1,4 @@
+# BLE v1 — monitor experimental
+ESP32 clássico DevKit, Arduino/PlatformIO, GPIO4 OneWire, DS18B20 alimentado em 3,3 V, resistor pull-up 4,7 kΩ entre DATA e 3,3 V. Não conectar relé ou carga. Wi-Fi não inicializado.
+Service dca10001-4e70-4a22-9000-7465726d6f69; característica dca10002-4e70-4a22-9000-7465726d6f69 (read/notify). Pacote fixo 6 bytes: versão=1, validade=0/1, sequência uint16 LE, temperatura int16 LE em centésimos de °C. Valor inválido nunca é exibido como 0 °C. Sequência pode retornar a zero.
+Android: descoberta filtrada, scan 10s, timeout conexão 15s, CCCD confirmado, leitura vencida após 5s. Android 8–11 requer localização para scan; Android 12+ permissões Nearby Devices. Ativar Bluetooth manualmente. Apenas um dispositivo por vez; sem autenticação, reconexão automática, histórico físico, persistência de pareamento ou comandos. Não usar para operação produtiva.

@@ -1,4 +1,10 @@
 # Changelog
+## 0.4.0-alpha (em desenvolvimento)
+- Monitor BLE somente leitura e firmware ESP32/DS18B20 sem Wi-Fi.
+- Tela de diagnóstico BLE separada; permissão, descoberta, conexão e expiração de leitura.
+- Protocolo binário documentado e testes de decodificação.
+- Sem controle de relé, autenticação ou integração com dashboard; builds e homologação pendentes.
+
 ## 0.3.0-alpha (em desenvolvimento)
 - Aprovação da v0.2.0 registrada conforme declaração do usuário.
 - Bridge assíncrona com origem restrita, SQLite relacional e diagnóstico nativo.

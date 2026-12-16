@@ -13,7 +13,7 @@ import java.util.concurrent.Executors
  * Não usar addJavascriptInterface como fallback: versões sem suporte
  * mantêm o simulador original, sem expor operações nativas.
  */
-internal class NativeBridge(private val db: LocalDatabase) {
+internal class NativeBridge(private val db: LocalDatabase, private val ble: BleMonitor, private val requestPermissions: () -> Unit) {
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var closed = false
 
@@ -28,11 +28,36 @@ internal class NativeBridge(private val db: LocalDatabase) {
                     reply.postMessage(JSONObject().put("ok",false).put("error","MESSAGE_TOO_LARGE").toString())
                     return@WebMessageListener
                 }
+                // BLE e permissões são operações Android na thread principal.
+                if (handleBle(raw) { reply.postMessage(it) }) return@WebMessageListener
                 worker.execute {
                     val result = execute(raw)
                     web.post { if (!closed) reply.postMessage(result) }
                 }
             })
+        return true
+    }
+
+    private fun handleBle(raw: String, reply: (String) -> Unit): Boolean {
+        val request = try { JSONObject(raw) } catch (_: Exception) { return false }
+        val method = request.optString("method")
+        if (!method.startsWith("ble.")) return false
+        val id = request.optString("requestId")
+        val response = JSONObject().put("requestId",id)
+        try {
+            require(BridgeContract.validId(id))
+            val result: Any = when (method) {
+                "ble.permissions" -> { if (!ble.permitted()) requestPermissions(); JSONObject().put("granted",ble.permitted()) }
+                "ble.scan" -> { ble.startScan(); JSONObject().put("started",true) }
+                "ble.devices" -> ble.devices()
+                "ble.connect" -> { ble.connect(request.getJSONObject("args").getString("address")); JSONObject().put("requested",true) }
+                "ble.disconnect" -> { ble.disconnect(); JSONObject().put("disconnected",true) }
+                "ble.status" -> ble.status()
+                else -> error("UNKNOWN_METHOD")
+            }
+            response.put("ok",true).put("result",result)
+        } catch (_: Exception) { response.put("ok",false).put("error","BLE_REQUEST_REJECTED") }
+        reply(response.toString())
         return true
     }
 
@@ -47,7 +72,7 @@ internal class NativeBridge(private val db: LocalDatabase) {
             require(BridgeContract.validId(requestId))
             val args = request.optJSONObject("args") ?: JSONObject()
             val result: Any = when (request.getString("method")) {
-                "diagnostics" -> JSONObject().put("version","0.3.0-alpha").put("mode","simulation").put("databaseSchema",1)
+                "diagnostics" -> JSONObject().put("version","0.4.0-alpha").put("mode","simulation").put("databaseSchema",1)
                 "devices.list" -> db.devices()
                 "devices.save" -> {
                     val id = args.getString("id")

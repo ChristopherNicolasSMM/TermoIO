@@ -30,3 +30,22 @@ workflows:
       - android/app/build/test-results/**/*
       - frontend-test-report.txt
       - SHA256SUMS.txt
+
+  termoio-firmware:
+    name: TermoIO ESP32 - firmware de monitoramento
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    scripts:
+      - name: Compilar firmware com PlatformIO
+        script: |
+          set -eu
+          python3 -m venv .pio-venv
+          .pio-venv/bin/pip install platformio==6.1.18
+          .pio-venv/bin/pio run -d firmware
+      - name: Checksums firmware
+        script: |
+          find firmware/.pio/build/esp32dev -name '*.bin' -exec shasum -a 256 {} \; > firmware-SHA256SUMS.txt
+          test -s firmware-SHA256SUMS.txt
+    artifacts:
+      - firmware/.pio/build/esp32dev/*.bin
+      - firmware-SHA256SUMS.txt

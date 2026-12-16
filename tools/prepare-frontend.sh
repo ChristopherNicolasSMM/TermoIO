@@ -30,3 +30,5 @@ if marker not in s:
     s=s.replace('</body>', '<a id="native-diagnostics-link" href="diagnostics.html" style="position:fixed;right:8px;top:8px;z-index:9999;padding:6px;background:#17252e;color:#68dfc7;border-radius:5px;font:12px sans-serif">Backend</a></body>')
     p.write_text(s,encoding='utf-8')
 PY
+
+cp frontend-native/ble.html frontend-native/ble.js frontend/

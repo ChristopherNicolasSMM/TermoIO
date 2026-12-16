@@ -1,0 +1,3 @@
+# Firmware inicial
+PlatformIO env esp32dev, plataforma espressif32 6.10.0, OneWire e DallasTemperature fixados. Compilar com pio run -d firmware; gravar via pio run -d firmware -t upload em computador com USB. Também é possível baixar firmware.bin de build remoto, mas o primeiro flash exige bootloader/partições nos offsets corretos; não gravar somente firmware.bin em dispositivo vazio. Confirmar modelo de placa antes de gravar.
+Teste físico: DS18B20 em 3,3 V, DATA GPIO4, GND comum, pull-up 4,7 kΩ. Sem relé conectado. Verificar serial, scan, conexão, leitura positiva/negativa, desconexão sensor, desconexão BLE e dado vencido. Sem controle de carga até v0.5.
