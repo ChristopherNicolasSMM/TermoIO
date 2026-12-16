@@ -3,7 +3,7 @@
 </p>
 <p align="center"><strong>Controle no ESP32. Interface no celular. Autonomia sem internet.</strong></p>
 <p align="center">
-  <img alt="Versão 0.7.2 alpha" src="https://img.shields.io/badge/vers%C3%A3o-0.7.2--alpha-0D9488">
+  <img alt="Versão 0.7.3 alpha" src="https://img.shields.io/badge/vers%C3%A3o-0.7.3--alpha-0D9488">
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-3DDC84">
   <img alt="ESP32" src="https://img.shields.io/badge/ESP32-DevKit-374151">
   <img alt="BLE" src="https://img.shields.io/badge/Bluetooth-BLE-2563EB">
@@ -23,7 +23,7 @@
 
 Um controlador térmico embarcado pensado para fermentadores, câmaras frias, freezers, estufas e processos que precisam manter uma temperatura sem depender da presença de um smartphone. O ESP32 executa a lógica de controle; o Android é a IHM (interface homem-máquina) e, futuramente, o gateway de integrações. Um celular antigo pode se transformar em painel dedicado, sem exigir uma rede Wi-Fi no controlador.
 
-> **Estado da entrega:** v0.7.2-alpha, protótipo de bancada. A v0.2.0 foi compilada e validada pelo usuário. As versões posteriores têm código implementado, mas ainda aguardam evidências de compilação e homologação física. A saída atual sinaliza demanda em LED; GPIO26 e relés não são acionados. Não conectar cargas.
+> **Estado da entrega:** v0.7.3-alpha, protótipo de bancada. A v0.2.0 foi compilada e validada pelo usuário. As versões posteriores têm código implementado, mas ainda aguardam evidências de compilação e homologação física. A saída GPIO26 ativa alta e LED indicam demanda de bancada. Não conectar cargas de potência.
 
 ## Por que usar
 
@@ -119,7 +119,7 @@ Detalhes: [Controle térmico](docs/THERMAL_CONTROL.md) · [Protocolo BLE](docs/B
 |---|---|
 | Firmware | ESP32 clássico, C++ / Arduino, PlatformIO |
 | Sensor | DS18B20, OneWire GPIO4, pull-up 4,7 kΩ a 3,3 V |
-| Bancada | LED GPIO2, se disponível na placa; sem cargas |
+| Bancada | LED GPIO2 e GPIO26 de baixa tensão; sem cargas de potência |
 | Aplicativo | Kotlin, WebViewAssetLoader, Android 8+ |
 | Frontend | HTML5, CSS3, Vanilla JS, offline |
 | Dados | NVS no ESP32; SQLiteOpenHelper no Android |
@@ -167,3 +167,5 @@ A contribuição deve manter o controle local independente do telefone, distingu
 </p>
 
 [Pacote de bancada e sequência de testes](docs/RELEASE_BENCH.md)
+
+**Escopo atual:** concluir etapa 7; Brewfather, portal HTTP e OLED adiados. Quatro layouts físicos iniciais, PIN e boot dedicado experimentais. Multi Device lista histórico; conexão simultânea pendente. [Pacote de bancada](docs/RELEASE_BENCH.md).

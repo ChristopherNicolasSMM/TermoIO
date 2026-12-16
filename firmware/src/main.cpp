@@ -9,6 +9,7 @@
 #include <cstring>
 #include <cstdlib>
 #include "ThermalController.h"
+#include "BenchOutput.h"
 #include "ConfigPacket.h"
 #include <BLESecurity.h>
 #include <esp_gap_ble_api.h>
@@ -17,7 +18,7 @@
 
 using namespace termoio;
 constexpr int SENSOR_PIN=4;
-// Gate de engenharia: LED de bancada apenas. GPIO26 permanece intocado.
+// LED e saída GPIO26 ativa alta, somente bancada de baixa tensão.
 // Não habilitar carga antes de homologar hardware, watchdog e proteção independente.
 constexpr int BENCH_LED=2;
 constexpr char SERVICE[]="dca10001-4e70-4a22-9000-7465726d6f69";
@@ -65,7 +66,7 @@ bool loadConfig() {
 }
 bool applyConfig(const Config& next) {
     if(!valid(next)||!storageReady) { Serial.println("ERR invalid configuration/storage");return false; }
-    digitalWrite(BENCH_LED,LOW);
+    digitalWrite(BENCH_LED,LOW);bench::write(false);
     control.reset(millis());
     Stored s=pack(next), old{};
     if(nvs.getBytesLength("config")!=sizeof(old)||nvs.getBytes("config",&old,sizeof(old))!=sizeof(old)||memcmp(&s,&old,sizeof(s))!=0) {
@@ -92,7 +93,7 @@ void command(char* input) {
     if(strcmp(input,"STOP")==0) {
         Config next=config;next.enabled=false;
         // STOP imediato mesmo se a persistência falhar.
-        config.enabled=false;digitalWrite(BENCH_LED,LOW);control.reset(millis());applyConfig(next);return;
+        config.enabled=false;digitalWrite(BENCH_LED,LOW);bench::write(false);control.reset(millis());applyConfig(next);return;
     }
     Config next=config;
     int mode=0,en=0,resume=0,n=0; unsigned long delaySec=0;
@@ -152,7 +153,7 @@ class ServerCallbacks:public BLEServerCallbacks {
     void onDisconnect(BLEServer*) override {BLEDevice::startAdvertising();}
 };
 void setup() {
-    digitalWrite(BENCH_LED,LOW);pinMode(BENCH_LED,OUTPUT);
+    bench::begin();digitalWrite(BENCH_LED,LOW);pinMode(BENCH_LED,OUTPUT);
     Serial.begin(115200);
     storageReady=nvs.begin("termoio",false);
     if(!loadConfig()) {config=Config{};Serial.println("Safe defaults: monitor disabled");}
@@ -210,6 +211,7 @@ void loop() {
     const bool fresh=sampled&&now-lastSample<=2500;
     const auto r=control.step(config,raw,fresh,now);
     digitalWrite(BENCH_LED,r.demand?HIGH:LOW);
+    bench::write(r.demand&&!r.fault);
     if(publish) {
         // v2: temperatura bruta/corrigida, offset e setpoint; estado é DEMANDA virtual.
         const bool ok=fresh&&sensorValid(raw)&&sensorValid(r.corrected);

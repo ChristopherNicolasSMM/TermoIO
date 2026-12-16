@@ -19,10 +19,12 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var nativeBridge: NativeBridge
     private lateinit var ble: BleMonitor
+    private lateinit var pin:KioskPin
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pin=KioskPin(this)
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
@@ -64,31 +66,55 @@ class MainActivity : Activity() {
         }
         nativeBridge.attach(webView)
         setContentView(webView)
-        webView.loadUrl("https://appassets.androidplatform.net/assets/ble.html")
+        webView.loadUrl("https://appassets.androidplatform.net/assets/dashboard-real.html")
+        if(pin.auto()&&pin.configured()&&getSystemService(android.app.admin.DevicePolicyManager::class.java).isDeviceOwnerApp(packageName)) {
+            webView.post { enterKiosk() }
+        }
     }
 
+    private fun enterKiosk(){
+        val dpm=getSystemService(android.app.admin.DevicePolicyManager::class.java)
+        if(dpm.isDeviceOwnerApp(packageName))dpm.setLockTaskPackages(android.content.ComponentName(this,TermoAdminReceiver::class.java),arrayOf(packageName))
+        startLockTask()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+    private fun pinDialog(title:String,action:(String)->Unit){
+        val input=android.widget.EditText(this).apply{
+            inputType=android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters=arrayOf(android.text.InputFilter.LengthFilter(12))
+        }
+        android.app.AlertDialog.Builder(this).setTitle(title).setView(input)
+            .setNegativeButton("Cancelar",null).setPositiveButton("Confirmar"){_,_->action(input.text.toString())}.show()
+    }
     private fun kiosk(request:org.json.JSONObject):org.json.JSONObject{
         val dpm=getSystemService(android.app.admin.DevicePolicyManager::class.java)
         val am=getSystemService(android.app.ActivityManager::class.java)
         val owner=dpm.isDeviceOwnerApp(packageName)
-        val result=org.json.JSONObject()
         when(request.getString("method")){
             "kiosk.start" -> {
-                // Sem Device Owner, Android solicita confirmação de fixação de tela.
-                if(owner)dpm.setLockTaskPackages(android.content.ComponentName(this,TermoAdminReceiver::class.java),arrayOf(packageName))
-                startLockTask()
-                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                if(!pin.configured())pinDialog("Criar PIN de 6 a 12 dígitos"){first->
+                    pinDialog("Repita o PIN"){second->
+                        if(first==second&&pin.set(first))enterKiosk()
+                        else android.widget.Toast.makeText(this,"PIN inválido ou diferente",android.widget.Toast.LENGTH_LONG).show()
+                    }
+                } else enterKiosk()
             }
-            "kiosk.stop" -> {
-                // Saída nativa confirmada; PIN administrativo próprio ainda é gate futuro.
-                android.app.AlertDialog.Builder(this).setTitle("Sair do painel dedicado?")
-                    .setNegativeButton("Cancelar",null).setPositiveButton("Sair"){_,_->
-                        if(am.lockTaskModeState!=android.app.ActivityManager.LOCK_TASK_MODE_NONE)stopLockTask()
-                        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    }.show()
+            "kiosk.stop" -> pinDialog("PIN administrativo"){value->
+                if(pin.verify(value)){
+                    pin.auto(false)
+                    if(am.lockTaskModeState!=android.app.ActivityManager.LOCK_TASK_MODE_NONE)stopLockTask()
+                    window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }else android.widget.Toast.makeText(this,"PIN recusado ou temporariamente bloqueado",android.widget.Toast.LENGTH_LONG).show()
+            }
+            "kiosk.auto" -> {
+                check(owner&&pin.configured())
+                pinDialog("PIN para alterar início automático"){value->
+                    if(pin.verify(value))pin.auto(!pin.auto())
+                }
             }
         }
-        return result.put("deviceOwner",owner).put("lockTask",am.lockTaskModeState)
+        return org.json.JSONObject().put("deviceOwner",owner).put("lockTask",am.lockTaskModeState)
+            .put("pinConfigured",pin.configured()).put("autoStart",pin.auto())
     }
 
     override fun onDestroy() {

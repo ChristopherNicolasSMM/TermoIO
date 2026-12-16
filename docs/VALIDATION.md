@@ -51,3 +51,6 @@ Revisão estática: timeout de telemetria, token de timeout por operação GATT,
 
 ## 0.7.2-alpha
 Revisão estática: característica de escrita separada, ACK com identificador aleatório de 32 bits e releitura. Firmware anterior permanece legível. Build e ensaio físico pendentes. Fila cheia ainda resulta em timeout. Não há autorização de carga.
+
+## 0.7.3-alpha
+Código de saída ativa alta GPIO26, PIN nativo, boot opt-in Device Owner e quatro layouts físicos adicionados. Revisão estática; compilação, comportamento de reset, recuperação de PIN, telas e ensaios físicos pendentes. Nenhum binário publicado. Multi Device apresenta histórico, não sessões simultâneas. v0.8–0.10 adiadas.

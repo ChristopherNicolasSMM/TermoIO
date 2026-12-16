@@ -1,4 +1,8 @@
 # Changelog
+## 0.7.3-alpha
+- Saída GPIO26 para baixa tensão, PIN e boot dedicado experimentais, layouts físicos.
+- Escopo congelado em etapa 7; versões 0.8–0.10 adiadas. Builds pendentes.
+
 ## 0.7.2-alpha
 - Configuração BLE com identificador de transação e característica de escrita separada.
 - Manual de distribuição e homologação de bancada. Builds pendentes.

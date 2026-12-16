@@ -31,3 +31,6 @@
 - [ ] Homologar releitura pós-ACK e timeout de telemetria 0.7.1; nonce continua pendente.
 
 - [ ] Homologar novo ACK de 32 bits e escrita 0005; fila cheia, colisão, revogação de vínculo e testes físicos pendentes.
+
+## Congelamento de escopo — 16/12/2026
+v0.8 Brewfather, v0.9 portal IP e v0.10 OLED/botões adiados por decisão do usuário. Não implementar nesta fase. Prioridade exclusiva: etapa 7, compilação e homologação da saída GPIO26 em baixa tensão, PIN, boot Device Owner, quatro layouts físicos e distribuição de binários. Multi Device mostra últimas leituras armazenadas, não conexões simultâneas. Segurança de rede elétrica fora da liberação.

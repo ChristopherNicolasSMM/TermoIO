@@ -12,3 +12,5 @@ input[type=number],select{width:100%}button{margin:4px 4px 4px 0}pre{white-space
 #devices button{display:block;width:100%;text-align:left}#configForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 #configForm p{margin:0}#saveConfig{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.scroll{overflow:auto}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f0f5f5;--panel:#fff;--line:#d2dfe1;--ink:#163139;--muted:#4e6870;--accent:#08796c}}
+
+#reading{font-size:clamp(42px,10vw,84px);font-weight:700;color:var(--accent)}#panel.gauge #reading{border:8px solid var(--line);border-top-color:var(--accent);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;max-width:300px;margin:auto;font-size:clamp(32px,8vw,54px)}#panel.big #reading{font-size:clamp(64px,16vw,130px)}#trend{width:100%;max-height:240px;color:var(--accent)}#trend[hidden]{display:none}#cards p{border:1px solid var(--line);padding:12px;border-radius:8px}
