@@ -36,3 +36,6 @@
 v0.8 Brewfather, v0.9 portal IP e v0.10 OLED/botões adiados por decisão do usuário. Não implementar nesta fase. Prioridade exclusiva: etapa 7, compilação e homologação da saída GPIO26 em baixa tensão, PIN, boot Device Owner, quatro layouts físicos e distribuição de binários. Multi Device mostra últimas leituras armazenadas, não conexões simultâneas. Segurança de rede elétrica fora da liberação.
 
 - [ ] Homologar sessões simultâneas (2 e 4), isolamento de comandos e código de recuperação de uso único. Não liberar rede elétrica sem projeto e inspeção.
+
+## Decisão vigente 0.7.5
+Por solicitação do usuário, retirar PIN administrativo e código de recuperação do quiosque nesta fase. Saída exclusivamente por confirmação no aplicativo; proteção administrativa por senha adiada. Itens anteriores de PIN/recuperação ficam superados, não são gates atuais. Boot opcional Device Owner mantido.

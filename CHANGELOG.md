@@ -1,4 +1,8 @@
 # Changelog
+## 0.7.5-alpha
+- Quiosque sem senha: saída por confirmação Sim/Não, retirada do PIN administrativo e código de recuperação.
+- Migração das preferências antigas, boot opcional preservado. PIN BLE inalterado.
+
 ## 0.7.4-alpha
 - Busca e cadastro BLE simultâneo de até quatro sessões, seleção explícita, recuperação administrativa por código único.
 - Homologação pendente; escopo 0.8–0.10 congelado.

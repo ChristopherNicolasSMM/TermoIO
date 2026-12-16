@@ -57,3 +57,6 @@ Código de saída ativa alta GPIO26, PIN nativo, boot opt-in Device Owner e quat
 
 ## 0.7.4-alpha
 Sessões BLE independentes (até quatro), fluxo novo dispositivo, código de recuperação nativo e Multi Device ao vivo implementados. Builds e testes físicos pendentes. Saída GPIO26 segue apenas homologação de baixa tensão. Lâmpada 110 V exige montagem de rede por profissional habilitado; não constitui ensaio de baixa tensão.
+
+## 0.7.5-alpha
+Quiosque simplificado por decisão do usuário: PIN e recuperação removidos; saída Sim/Não. Migração limpa credenciais legadas do quiosque e desativa auto-start anterior uma vez. Sem alteração de firmware, BLE ou histórico. Build e teste físico pendentes.
