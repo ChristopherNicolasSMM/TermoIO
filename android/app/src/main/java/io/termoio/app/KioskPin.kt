@@ -30,6 +30,25 @@ internal class KioskPin(context:Context){
         prefs.edit().putInt("failures",if(count>=5)0 else count).putLong("until",if(count>=5)now+30000 else 0).commit()
         return ok
     }
+    fun issueRecovery():String?{
+        val rng=SecureRandom()
+        val code=(1..12).map{rng.nextInt(10)}.joinToString("")
+        val salt=ByteArray(16).also{rng.nextBytes(it)}
+        return if(prefs.edit().putString("recoverySalt",Base64.encodeToString(salt,Base64.NO_WRAP))
+            .putString("recoveryHash",Base64.encodeToString(derive(code,salt),Base64.NO_WRAP)).commit())code else null
+    }
+    fun recover(code:String):Boolean{
+        if(!code.matches(Regex("[0-9]{12}")))return false
+        val now=System.currentTimeMillis()
+        if(now<prefs.getLong("recoveryUntil",0))return false
+        val salt=prefs.getString("recoverySalt",null)?:return false
+        val hash=prefs.getString("recoveryHash",null)?:return false
+        if(!MessageDigest.isEqual(derive(code,Base64.decode(salt,Base64.DEFAULT)),Base64.decode(hash,Base64.DEFAULT))){
+            prefs.edit().putLong("recoveryUntil",now+30000).commit();return false
+        }
+        // Recuperação de uso único, desliga auto-start e exige novo PIN.
+        return prefs.edit().clear().commit()
+    }
     fun auto()=prefs.getBoolean("auto",false)
     fun auto(value:Boolean)=prefs.edit().putBoolean("auto",value).apply()
 }

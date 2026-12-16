@@ -21,8 +21,8 @@ import java.util.UUID
  * O serviço foreground é responsável pela continuidade fora da Activity.
  */
 @SuppressLint("MissingPermission")
-internal class BleMonitor(private val context: Context) {
-    private val prefs=context.getSharedPreferences("ble_monitor",Context.MODE_PRIVATE)
+internal class BleMonitor(private val context: Context, private val slot:String="discovery") {
+    private val prefs=context.getSharedPreferences("ble_monitor_"+slot,Context.MODE_PRIVATE)
     private var desired:String?=null
     private var generation=0
     private var attempts=0
@@ -104,6 +104,11 @@ internal class BleMonitor(private val context: Context) {
         try{open(device)}catch(e:Exception){fail("connect_error");throw e}
     }
 
+    fun connectKnown(address:String){
+        check(permitted());disconnect();desired=address
+        prefs.edit().putString("address",address).apply()
+        try{open(adapter?.getRemoteDevice(address)?:error("Bluetooth indisponível"))}catch(e:Exception){fail("connect_error");throw e}
+    }
     private fun open(device:BluetoothDevice){
         state = "connecting"
         val connection = device.connectGatt(context,false,callback,BluetoothDevice.TRANSPORT_LE)

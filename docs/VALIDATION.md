@@ -54,3 +54,6 @@ Revisão estática: característica de escrita separada, ACK com identificador a
 
 ## 0.7.3-alpha
 Código de saída ativa alta GPIO26, PIN nativo, boot opt-in Device Owner e quatro layouts físicos adicionados. Revisão estática; compilação, comportamento de reset, recuperação de PIN, telas e ensaios físicos pendentes. Nenhum binário publicado. Multi Device apresenta histórico, não sessões simultâneas. v0.8–0.10 adiadas.
+
+## 0.7.4-alpha
+Sessões BLE independentes (até quatro), fluxo novo dispositivo, código de recuperação nativo e Multi Device ao vivo implementados. Builds e testes físicos pendentes. Saída GPIO26 segue apenas homologação de baixa tensão. Lâmpada 110 V exige montagem de rede por profissional habilitado; não constitui ensaio de baixa tensão.

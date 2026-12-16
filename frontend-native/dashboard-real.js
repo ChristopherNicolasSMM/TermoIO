@@ -15,7 +15,7 @@ el('curve').setAttribute('points',values.map(function(t,i){return (10+300*i/Math
 el('range').textContent=values.length?'Histórico recebido: '+lo.toFixed(2)+' a '+hi.toFixed(2)+' °C':'Sem histórico físico.';
 }
 if(layout.value==='multi'){
-var seen={};history.forEach(function(r){if(seen[r.id])return;seen[r.id]=true;var card=document.createElement('p');card.textContent=r.name+' · última leitura armazenada '+r.temperature.toFixed(2)+' °C · '+new Date(r.timestamp_ms).toLocaleString('pt-BR');el('cards').appendChild(card);});
+(s.sessions||[]).forEach(function(d){var card=document.createElement('p');card.textContent=d.address+' · '+(d.fresh&&typeof d.temperature==='number'?d.temperature.toFixed(2)+' °C · ao vivo':d.state+' · sem leitura atual');el('cards').appendChild(card);});
 }
 }
 var last={state:'idle',fresh:false};layout.onchange=function(){localStorage.setItem('realLayout',layout.value);draw(last);};

@@ -1,4 +1,8 @@
 # Changelog
+## 0.7.4-alpha
+- Busca e cadastro BLE simultâneo de até quatro sessões, seleção explícita, recuperação administrativa por código único.
+- Homologação pendente; escopo 0.8–0.10 congelado.
+
 ## 0.7.3-alpha
 - Saída GPIO26 para baixa tensão, PIN e boot dedicado experimentais, layouts físicos.
 - Escopo congelado em etapa 7; versões 0.8–0.10 adiadas. Builds pendentes.

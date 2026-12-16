@@ -29,6 +29,6 @@ class MonitorService:Service(){
     }
 }
 internal object RuntimeMonitor{
-    private var instance:BleMonitor?=null
-    fun get(context:Context):BleMonitor=instance?:BleMonitor(context.applicationContext).also{instance=it}
+    private var instance:MultiMonitor?=null
+    fun get(context:Context):MultiMonitor=instance?:MultiMonitor(context.applicationContext).also{instance=it}
 }
