@@ -1,4 +1,10 @@
 # Changelog
+## 0.3.0-alpha (em desenvolvimento)
+- Aprovação da v0.2.0 registrada conforme declaração do usuário.
+- Bridge assíncrona com origem restrita, SQLite relacional e diagnóstico nativo.
+- Testes JVM de validação de parâmetros. Build e homologação pendentes.
+- Room e sincronização automática do dashboard ainda não implementados.
+
 ## 0.2.0-alpha (em desenvolvimento)
 - Estrutura Android Kotlin/WebView e recursos visuais nativos.
 - Política de navegação local, testes JUnit, pipeline manual Codemagic.

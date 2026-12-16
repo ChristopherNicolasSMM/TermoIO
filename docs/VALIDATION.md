@@ -21,3 +21,9 @@ Frontend chegou ao fim da etapa de regressão segundo o fluxo informado. Prepara
 
 ## Build #2 — 15/12/2026
 Evidência: capturas de tela do Codemagic fornecidas pelo usuário. Build ID `6b21942250f74aa395779597`, commit `ffdb7db9c5d41ff49c3d3b38536da6fb4aacb736`, main, macOS M2, status finished com indicador verde, duração 2m20s. Preparação frontend/regressão 2s; SDK 14s; testes Kotlin/lint/APK 1m27s; checksum 1s; publicação 4s. Artefatos exibidos: app-debug.apk (1,21 MB), TermoIO_2_artifacts.zip (27,15 KB). Pipeline concluído com sucesso; relatórios brutos, checksum efetivo e binário não inspecionados independentemente. Instalação, execução offline, compatibilidade WebView, persistência, importação/exportação e testes físicos pendentes. Não é release estável.
+
+## Homologação v0.2.0 — 16/12/2026
+Usuário declarou a versão validada e autorizou avanço. Não foram fornecidos resultados individuais de cada cenário nem os relatórios brutos; aprovação registrada como declaração do usuário.
+
+## v0.3.0-alpha
+Implementados contrato nativo, SQLite, painel separado de diagnóstico e quatro métodos de teste JVM. Compilação, lint, execução dos testes e persistência no aparelho pendentes. Não confundir cadastro de teste com sincronização real do dashboard. BLE e Room ainda pendentes.

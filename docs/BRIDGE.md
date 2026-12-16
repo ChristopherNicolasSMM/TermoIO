@@ -1,0 +1,4 @@
+# Contrato Native Bridge v1
+Origem https://appassets.androidplatform.net, frame principal apenas; WebViewCompat WEB_MESSAGE_LISTENER. Sem fallback inseguro. Mensagens JSON até 16384 caracteres, requestId alfanumérico com _ ou -, máximo 64. Resposta {requestId,ok,result} ou {requestId,ok:false,error}. Execução SQLite serial fora da UI, timeout JS 5s.
+Métodos: diagnostics, devices.list, devices.save (id,name,setpoint,hysteresis,mode), telemetry.record (id,temperature), telemetry.history (id). Somente simulação. Nenhum comando de hardware ou rede.
+Teste manual: abrir link Backend, consultar diagnóstico, salvar controlador, registrar leitura, listar e consultar histórico. Fechar/reabrir e confirmar persistência. Em WebViews incompatíveis, simulador continua disponível e diagnóstico informa indisponibilidade.

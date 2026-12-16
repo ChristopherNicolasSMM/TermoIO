@@ -12,11 +12,12 @@ import java.io.ByteArrayInputStream
 
 /**
  * Hospeda exclusivamente o simulador aprovado.
- * Não executa controle de hardware nem expõe interfaces JavaScript nativas.
- * A futura bridge BLE será introduzida com contrato explícito e validação de origem.
+ * Não executa controle de hardware. A bridge local é restrita à origem e frame principal.
+ * O controle real permanece reservado ao firmware.
  */
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var nativeBridge: NativeBridge
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,12 +49,15 @@ class MainActivity : Activity() {
                 }
             }
         }
+        nativeBridge = NativeBridge(LocalDatabase(applicationContext))
+        nativeBridge.attach(webView)
         setContentView(webView)
         webView.loadUrl(LocalOriginPolicy.HOME)
     }
 
     override fun onDestroy() {
         // Destruir a instância evita reter a Activity após mudanças de configuração.
+        nativeBridge.close()
         webView.stopLoading()
         (webView.parent as? android.view.ViewGroup)?.removeView(webView)
         webView.destroy()
